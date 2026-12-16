@@ -26,3 +26,10 @@
 - 實測換頁、觸控滑動、總覽、教師講稿、提示詞組裝、複製、網頁三層切換、迷你遊戲勝敗與重設、內嵌原始遊戲啟動、V1 檢核與四週版本切換。
 - 實測企劃單載入範例、產生提示詞、複製及下載操作。測試時未發現網頁 JavaScript 例外。
 - 已查核 Gemini Canvas 的操作說明與前兩個案例的公開頁面。「醫檢師的一天」及「完全去冰手搖店」已有公開作品索引，但這次無法確認兩個原站能否實際遊玩，建議教師課前按連結試開。真實案例採自製概念圖示，原作畫面可從原站查看。
+
+## 線上連結
+
+- [主簡報｜從想法到遊戲](https://andrewkotw.github.io/ai-vibe-coding-teaching/)
+- [AI 遊戲設計企劃單](https://andrewkotw.github.io/ai-vibe-coding-teaching/ai-game-design-form.html)
+- [石榴雞排大亨｜試玩](https://andrewkotw.github.io/ai-vibe-coding-teaching/code_artifact.html)
+- [Vibe Coding 入門簡報](https://andrewkotw.github.io/ai-vibe-coding-teaching/Vibe-Coding-%E5%85%A5%E9%96%80%E7%B0%A1%E5%A0%B1.html)
