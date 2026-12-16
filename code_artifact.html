@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>石榴雞排大亨 - 安澤爆汁雞排</title>
+  <style>
+    /* ==========================================================================
+       1. 日系可愛像素風全域樣式與設計變數
+       ========================================================================== */
+    :root {
+      --bg-sky: #fff7e6;
+      --bg-ground: #f3e5ab;
+      --panel-bg: #fffdf9;
+      --panel-border: #4a2e1b;
+      --accent-orange: #ff7b29;
+      --accent-orange-dark: #d9530f;
+      --accent-yellow: #ffd13b;
+      --accent-red: #e63946;
+      --accent-green: #2a9d8f;
+      --accent-blue: #457b9d;
+      --text-main: #3b2314;
+      --text-muted: #7a5c43;
+      --pixel-shadow: 4px 4px 0px #4a2e1b;
+      --pixel-shadow-sm: 2px 2px 0px #4a2e1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Courier New", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: #2b1d12;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 遊戲主容器（支援桌面與平板自適應） */
+    #game-wrapper {
+      width: 100%;
+      max-width: 1024px;
+      min-height: 100vh;
+      background-color: var(--bg-sky);
+      border-left: 4px solid var(--panel-border);
+      border-right: 4px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1030px) {
+      #game-wrapper {
+        min-height: 760px;
+        max-height: 880px;
+        border: 4px solid var(--panel-border);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    /* ==========================================================================
+       2. 頂部狀態欄 (HUD)
+       ========================================================================== */
+    header.hud-bar {
+      background-color: #ff9f1c;
+      border-bottom: 4px solid var(--panel-border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .hud-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .hud-title h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent-red);
+      letter-spacing: 0.5px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-badge {
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: var(--pixel-shadow-sm);
+      position: relative;
+    }
+
+    .stat-badge .label {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .stat-badge .val-money {
+      color: #1b7a43;
+      font-size: 1.05rem;
+    }
+
+    .stat-badge .val-pop {
+      color: #d62828;
+      font-size: 1.05rem;
+    }
+
+    .stat-badge .val-time {
+      color: #1d3557;
+    }
+
+    /* 金錢跳動動畫 */
+    @keyframes popScale {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.25); color: #ff7b29; }
+      100% { transform: scale(1); }
+    }
+    .anim-pop {
+      animation: popScale 0.45s ease-out;
+    }
+
+    /* ==========================================================================
+       3. 視覺場景區 (像素攤位 + 排隊顧客 + 天氣特效)
+       ========================================================================== */
+    #scene-container {
+      position: relative;
+      width: 100%;
+      height: 275px;
+      background: linear-gradient(180deg, #8ecae6 0%, #bde0fe 65%, #e9c46a 65%, #f4a261 100%);
+      border-bottom: 4px solid var(--panel-border);
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: background 0.6s ease;
+    }
+
+    /* 下雨天場景切換 */
+    #scene-container.weather-rain {
+      background: linear-gradient(180deg, #4a5759 0%, #6c757d 65%, #8d99ae 65%, #6c757d 100%);
+    }
+
+    /* 校園遠景與彩旗 */
+    .bunting-flags {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* 雨滴特效層 */
+    #rain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+    #scene-container.weather-rain #rain-layer {
+      display: block;
+    }
+    .raindrop {
+      position: absolute;
+      width: 2px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.7);
+      animation: rainFall 0.6s linear infinite;
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(-20px) translateX(0); opacity: 0.9; }
+      100% { transform: translateY(290px) translateX(-18px); opacity: 0.2; }
+    }
+
+    /* 油鍋冒煙動畫 */
+    @keyframes steamRise {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.8; }
+      100% { transform: translateY(-28px) scale(1.4); opacity: 0; }
+    }
+    .steam-bubble {
+      animation: steamRise 1.6s infinite ease-out;
+    }
+    .steam-bubble:nth-child(2) { animation-delay: 0.5s; }
+    .steam-bubble:nth-child(3) { animation-delay: 1.1s; }
+
+    /* 攤位SVG容器 */
+    #stall-graphic {
+      position: absolute;
+      bottom: 22px;
+      left: 16px;
+      width: 260px;
+      height: 220px;
+      z-index: 5;
+    }
+
+    /* 顧客排隊走道 */
+    #customer-lane {
+      position: absolute;
+      bottom: 18px;
+      left: 265px;
+      right: 12px;
+      height: 120px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* 像素顧客角色 */
+    .pixel-customer {
+      position: absolute;
+      bottom: 6px;
+      width: 44px;
+      height: 68px;
+      transition: left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.3s ease, transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes bounceWalk {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .pixel-customer.walking {
+      animation: bounceWalk 0.35s infinite;
+    }
+
+    .customer-bubble {
+      background: #ffffff;
+      border: 2px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--accent-red);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      box-shadow: 1px 1px 0 var(--panel-border);
+    }
+
+    /* 浮動飄字 (+$65, 售罄!, 人氣UP) */
+    .floating-text {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+      pointer-events: none;
+      z-index: 20;
+      animation: floatUpFade 1.1s ease-out forwards;
+    }
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      30% { transform: translateY(-14px) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-42px) scale(1); opacity: 0; }
+    }
+
+    /* 營業狀態與跑馬燈提示 */
+    #scene-status-pill {
+      position: absolute;
+      top: 32px;
+      right: 14px;
+      background: rgba(255, 253, 249, 0.94);
+      border: 3px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: var(--pixel-shadow-sm);
+      z-index: 12;
+      max-width: 310px;
+    }
+
+    /* ==========================================================================
+       4. 下半部操作儀表板 (4大決策區塊 + 開始營業按鈕)
+       ========================================================================== */
+    main.control-dashboard {
+      flex: 1;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      background-color: var(--bg-sky);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 680px) {
+      main.control-dashboard {
+        grid-template-columns: 1fr;
+      }
+      #stall-graphic {
+        width: 210px;
+        height: 185px;
+        left: 6px;
+      }
+      #customer-lane {
+        left: 205px;
+      }
+    }
+
+    .card-box {
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: var(--pixel-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #d6c3b1;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-tag {
+      font-size: 0.76rem;
+      background: #ffe8d6;
+      border: 2px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-weight: 800;
+    }
+
+    /* 步進器控制列 (- / 數值 / +) */
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 4px 0;
+    }
+
+    .stepper-display {
+      flex: 1;
+      text-align: center;
+      background: #fff3e0;
+      border: 2px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    /* 可愛像素風按鈕 */
+    .px-btn {
+      font-family: inherit;
+      font-weight: 900;
+      border: 3px solid var(--panel-border);
+      border-radius: 8px;
+      background: #ffd166;
+      color: var(--text-main);
+      padding: 6px 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--panel-border);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s;
+      font-size: 0.9rem;
+    }
+
+    .px-btn:hover:not(:disabled) {
+      background: #ffca3a;
+      transform: translateY(-1px);
+    }
+
+    .px-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--panel-border);
+    }
+
+    .px-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #e0d6cc;
+    }
+
+    .px-btn-sm {
+      padding: 5px 9px;
+      font-size: 0.85rem;
+      min-width: 40px;
+    }
+
+    /* 宣傳與設備選項按鈕 */
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .choice-card-btn {
+      text-align: left;
+      background: #fdf8f2;
+      border: 2px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: all 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: inherit;
+    }
+
+    .choice-card-btn:hover:not(:disabled) {
+      background: #fff0db;
+    }
+
+    .choice-card-btn.selected {
+      background: #ffedd8;
+      border: 3px solid var(--accent-orange-dark);
+      box-shadow: inset 0 0 0 1px var(--accent-orange);
+    }
+
+    .choice-card-btn.purchased {
+      background: #d8f3dc;
+      border-color: #2d6a4f;
+      cursor: default;
+    }
+
+    .choice-card-btn:disabled:not(.purchased) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .choice-name {
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .choice-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    /* 底部動作列 (開始營業) */
+    footer.action-footer {
+      padding: 10px 14px 14px;
+      background: #f7e6c4;
+      border-top: 3px solid var(--panel-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-preview {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    #btn-start-round {
+      background: linear-gradient(180deg, #ff6b35 0%, #e63946 100%);
+      color: #ffffff;
+      font-size: 1.12rem;
+      padding: 10px 24px;
+      border-radius: 10px;
+      box-shadow: 0 4px 0 var(--panel-border);
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+
+    #btn-start-round:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ff7b47 0%, #f04754 100%);
+    }
+
+    /* ==========================================================================
+       5. 彈出視窗系統 (隨機事件、回合報表、遊戲結局、Toast提示)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 20, 10, 0.72);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: var(--panel-bg);
+      border: 4px solid var(--panel-border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 20px;
+      box-shadow: 8px 8px 0px #2b1a0e;
+      animation: modalPop 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: var(--accent-yellow);
+      border: 2px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      margin: 0 0 10px 0;
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: var(--accent-red);
+    }
+
+    .modal-body {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .event-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff4e4;
+      border: 3px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--panel-border);
+      transition: transform 0.08s;
+    }
+
+    .event-choice-btn:hover {
+      background: #ffe3bd;
+    }
+
+    .event-choice-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--panel-border);
+    }
+
+    /* 報表數據表格 */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 0.92rem;
+    }
+
+    .report-table td {
+      padding: 6px 8px;
+      border-bottom: 2px dashed #e2d2c1;
+    }
+
+    .report-table td:last-child {
+      text-align: right;
+      font-weight: 900;
+    }
+
+    .report-highlight {
+      background: #fff3cd;
+      font-size: 1.05rem;
+    }
+
+    .rank-banner {
+      text-align: center;
+      background: #ffedd8;
+      border: 3px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rank-grade {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent-red);
+      line-height: 1.1;
+    }
+
+    /* 系統訊息 Toast (取代 alert) */
+    #toast-msg {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #3b2314;
+      color: #fff;
+      border: 3px solid #ffd166;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 提示訊息框 -->
+  <div id="toast-msg">提示訊息</div>
+
+  <div id="game-wrapper">
+    <!-- 頂部狀態欄 -->
+    <header class="hud-bar">
+      <div class="hud-title">
+        <span style="font-size:1.3rem;">🍗</span>
+        <h1>石榴雞排大亨｜安澤爆汁雞排</h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-badge" id="badge-money">
+          <span class="label">班費資金</span>
+          <span class="val-money" id="hud-money">$3,000</span>
+        </div>
+        <div class="stat-badge" id="badge-pop">
+          <span class="label">攤位人氣</span>
+          <span class="val-pop" id="hud-pop">50 / 100</span>
+        </div>
+        <div class="stat-badge">
+          <span class="label">時段</span>
+          <span class="val-time" id="hud-time">09:00 - 10:00 (第1/6回合)</span>
+        </div>
+        <div class="stat-badge" title="目標淨利 $3,000（總資金需達 $6,000）">
+          <span class="label">目標淨利</span>
+          <span style="color:#d9530f;" id="hud-goal">$0 / $3,000</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 遊戲像素視覺場景區 -->
+    <section id="scene-container">
+      <!-- 校慶彩色三角旗 SVG -->
+      <svg class="bunting-flags" viewBox="0 0 1000 30" preserveAspectRatio="none">
+        <path d="M0,2 Q250,18 500,4 T1000,2" fill="none" stroke="#4a2e1b" stroke-width="2.5"/>
+        <polygon points="30,4 55,6 42,24" fill="#e63946" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="90,8 115,10 102,27" fill="#ffd166" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="150,11 175,12 162,28" fill="#2a9d8f" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="210,12 235,12 222,28" fill="#ff7b29" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="270,12 295,11 282,27" fill="#457b9d" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="330,10 355,8 342,25" fill="#e63946" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="390,8 415,6 402,23" fill="#ffd166" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="560,6 585,8 572,24" fill="#2a9d8f" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="620,9 645,11 632,27" fill="#ff7b29" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="680,11 705,12 692,28" fill="#e63946" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="740,12 765,11 752,27" fill="#ffd166" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="800,10 825,8 812,25" fill="#457b9d" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="860,7 885,5 872,22" fill="#2a9d8f" stroke="#4a2e1b" stroke-width="1.5"/>
+        <polygon points="920,4 945,2 932,20" fill="#ff7b29" stroke="#4a2e1b" stroke-width="1.5"/>
+      </svg>
+
+      <!-- 校園背景校舍剪影 -->
+      <svg style="position:absolute; bottom:90px; right:30px; width:260px; height:110px; opacity:0.55; z-index:1;" viewBox="0 0 260 110">
+        <rect x="20" y="30" width="220" height="80" fill="#f8edeb" stroke="#4a2e1b" stroke-width="2"/>
+        <polygon points="10,30 130,5 250,30" fill="#e07a5f" stroke="#4a2e1b" stroke-width="2"/>
+        <circle cx="130" cy="20" r="7" fill="#fff" stroke="#4a2e1b" stroke-width="2"/>
+        <rect x="40" y="45" width="24" height="22" fill="#8ecae6" stroke="#4a2e1b" stroke-width="1.5"/>
+        <rect x="80" y="45" width="24" height="22" fill="#8ecae6" stroke="#4a2e1b" stroke-width="1.5"/>
+        <rect x="156" y="45" width="24" height="22" fill="#8ecae6" stroke="#4a2e1b" stroke-width="1.5"/>
+        <rect x="196" y="45" width="24" height="22" fill="#8ecae6" stroke="#4a2e1b" stroke-width="1.5"/>
+        <rect x="114" y="72" width="32" height="38" fill="#bc6c25" stroke="#4a2e1b" stroke-width="2"/>
+      </svg>
+
+      <!-- 天氣與狀態提示牌 -->
+      <div id="scene-status-pill">
+        ☀️ 天氣晴朗｜準備設定本回合進貨與售價！
+      </div>
+
+      <!-- 雨滴特效層 -->
+      <div id="rain-layer"></div>
+
+      <!-- 安澤爆汁雞排 像素風攤位 SVG -->
+      <div id="stall-graphic">
+        <svg viewBox="0 0 260 220" width="100%" height="100%">
+          <!-- 攤位支柱 -->
+          <rect x="24" y="55" width="10" height="145" fill="#6f4e37" stroke="#3b2314" stroke-width="3"/>
+          <rect x="216" y="55" width="10" height="145" fill="#6f4e37" stroke="#3b2314" stroke-width="3"/>
+
+          <!-- 可愛 Q 版像素老闆（安澤同學） -->
+          <g id="pixel-boss">
+            <!-- 身體與圍裙 -->
+            <rect x="96" y="96" width="44" height="38" rx="4" fill="#ffffff" stroke="#3b2314" stroke-width="3"/>
+            <rect x="102" y="102" width="32" height="32" fill="#ff7b29" stroke="#3b2314" stroke-width="2"/>
+            <!-- 頭部 -->
+            <rect x="98" y="64" width="40" height="34" rx="6" fill="#ffddb3" stroke="#3b2314" stroke-width="3"/>
+            <!-- 頭髮與熱血頭帶 -->
+            <path d="M96,74 L98,60 L138,60 L140,74 Z" fill="#2b1d12"/>
+            <rect x="96" y="70" width="44" height="7" fill="#e63946" stroke="#3b2314" stroke-width="2"/>
+            <!-- 眼睛與笑容 -->
+            <rect x="107" y="81" width="4" height="5" fill="#3b2314"/>
+            <rect x="125" y="81" width="4" height="5" fill="#3b2314"/>
+            <path d="M114,89 Q118,93 122,89" fill="none" stroke="#3b2314" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- 舉起夾子的手 -->
+            <rect x="142" y="94" width="12" height="10" rx="3" fill="#ffddb3" stroke="#3b2314" stroke-width="2"/>
+            <path d="M150,94 L162,82 M152,98 L165,88" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- 油炸鍋與冒煙動畫 -->
+          <g id="fryer-unit">
+            <rect x="152" y="106" width="56" height="24" rx="3" fill="#adb5bd" stroke="#3b2314" stroke-width="3"/>
+            <rect x="157" y="102" width="46" height="6" fill="#ffb703" stroke="#3b2314" stroke-width="2"/>
+            <!-- 冒煙 -->
+            <circle class="steam-bubble" cx="168" cy="95" r="5" fill="#ffffff" opacity="0.8"/>
+            <circle class="steam-bubble" cx="182" cy="92" r="6" fill="#ffffff" opacity="0.8"/>
+            <circle class="steam-bubble" cx="195" cy="96" r="4.5" fill="#ffffff" opacity="0.8"/>
+          </g>
+
+          <!-- 攤位木頭櫃台 -->
+          <rect x="14" y="128" width="222" height="72" rx="4" fill="#d4a373" stroke="#3b2314" stroke-width="3"/>
+          <rect x="22" y="136" width="206" height="56" fill="#faedcd" stroke="#3b2314" stroke-width="2"/>
+
+          <!-- 櫃台前海報標語 -->
+          <rect x="34" y="144" width="118" height="40" rx="4" fill="#ffd166" stroke="#3b2314" stroke-width="2.5"/>
+          <text x="93" y="162" text-anchor="middle" font-size="13" font-weight="900" fill="#d62828">現炸爆汁雞排</text>
+          <text id="stall-price-sign" x="93" y="178" text-anchor="middle" font-size="12" font-weight="900" fill="#3b2314">特價 $65 / 份</text>
+
+          <!-- 雞排保溫展示櫃 -->
+          <g id="display-rack">
+            <rect x="160" y="142" width="58" height="44" rx="3" fill="#e0fbfc" stroke="#3b2314" stroke-width="2.5"/>
+            <line x1="160" y1="164" x2="218" y2="164" stroke="#3b2314" stroke-width="2"/>
+            <!-- 展示雞排塊 (依據庫存動態顯示) -->
+            <g id="svg-chicken-stock">
+              <ellipse cx="176" cy="156" rx="10" ry="6" fill="#e07a5f" stroke="#3b2314" stroke-width="1.5"/>
+              <ellipse cx="200" cy="156" rx="10" ry="6" fill="#e07a5f" stroke="#3b2314" stroke-width="1.5"/>
+              <ellipse cx="176" cy="177" rx="10" ry="6" fill="#e07a5f" stroke="#3b2314" stroke-width="1.5"/>
+              <ellipse cx="200" cy="177" rx="10" ry="6" fill="#e07a5f" stroke="#3b2314" stroke-width="1.5"/>
+            </g>
+          </g>
+
+          <!-- 條紋遮陽棚頂 -->
+          <path d="M8,56 L22,22 L228,22 L242,56 Z" fill="#e63946" stroke="#3b2314" stroke-width="3"/>
+          <polygon points="48,22 76,22 70,56 36,56" fill="#fffdf9"/>
+          <polygon points="108,22 142,22 142,56 108,56" fill="#fffdf9"/>
+          <polygon points="174,22 202,22 214,56 180,56" fill="#fffdf9"/>
+          <!-- 棚頂波浪邊緣 -->
+          <rect x="8" y="54" width="234" height="10" rx="4" fill="#ffd166" stroke="#3b2314" stroke-width="2.5"/>
+
+          <!-- 招牌木匾 -->
+          <rect x="44" y="4" width="162" height="26" rx="5" fill="#4a2e1b" stroke="#ffd166" stroke-width="2.5"/>
+          <text x="125" y="22" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd166" letter-spacing="1">★ 安澤爆汁雞排 ★</text>
+
+          <!-- 設備升級視覺徽章 (升級後顯示) -->
+          <g id="badge-equip-fryer" style="display:none;">
+            <rect x="186" y="68" width="66" height="20" rx="4" fill="#2a9d8f" stroke="#3b2314" stroke-width="2"/>
+            <text x="219" y="82" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">⚡雙槽快炸鍋</text>
+          </g>
+          <g id="badge-equip-sign" style="display:none;">
+            <rect x="6" y="68" width="66" height="20" rx="4" fill="#ff7b29" stroke="#3b2314" stroke-width="2"/>
+            <text x="39" y="82" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">✨LED閃亮牌</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 排隊顧客動態區 -->
+      <div id="customer-lane"></div>
+    </section>
+
+    <!-- 下半部：經營決策儀表板 -->
+    <main class="control-dashboard">
+      <!-- 1. 進貨數量決策 -->
+      <div class="card-box">
+        <div class="card-header">
+          <span class="card-title">🥩 1. 生鮮雞排進貨</span>
+          <span class="card-tag" id="tag-capacity">上限 60 份</span>
+        </div>
+        <div class="stepper-row">
+          <button class="px-btn px-btn-sm" id="btn-stock-m10">-10</button>
+          <button class="px-btn px-btn-sm" id="btn-stock-m1">-1</button>
+          <div class="stepper-display">
+            <span id="disp-stock">30</span> 份
+          </div>
+          <button class="px-btn px-btn-sm" id="btn-stock-p1">+1</button>
+          <button class="px-btn px-btn-sm" id="btn-stock-p10">+10</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+          <span>單份成本：<strong style="color:#3b2314;">$35</strong></span>
+          <span>進貨總成本：<strong style="color:#d62828;" id="disp-stock-cost">$1,050</strong></span>
+        </div>
+        <div style="font-size:0.75rem; color:#8d6e63; margin-top:2px;">
+          ※ 當回合未售出的熟雞排將全數報廢，請謹慎預估！
+        </div>
+      </div>
+
+      <!-- 2. 雞排售價設定 -->
+      <div class="card-box">
+        <div class="card-header">
+          <span class="card-title">🏷️ 2. 調整雞排售價</span>
+          <span class="card-tag">建議 $65</span>
+        </div>
+        <div class="stepper-row">
+          <button class="px-btn px-btn-sm" id="btn-price-m5">-5</button>
+          <button class="px-btn px-btn-sm" id="btn-price-m1">-1</button>
+          <div class="stepper-display">
+            $<span id="disp-price">65</span> / 份
+          </div>
+          <button class="px-btn px-btn-sm" id="btn-price-p1">+1</button>
+          <button class="px-btn px-btn-sm" id="btn-price-p5">+5</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+          <span>單份毛利：<strong style="color:#1b7a43;" id="disp-unit-profit">+$30</strong></span>
+          <span>價格評價：<strong id="disp-price-eval" style="color:#2a9d8f;">合理親民</strong></span>
+        </div>
+        <div style="font-size:0.75rem; color:#8d6e63; margin-top:2px;">
+          ※ 價格過高會嚇跑國中生；薄利多銷則能帶動人氣！
+        </div>
+      </div>
+
+      <!-- 3. 攤位宣傳策略 -->
+      <div class="card-box">
+        <div class="card-header">
+          <span class="card-title">📣 3. 本回合宣傳活動</span>
+          <span class="card-tag" id="tag-promo-cost">花費 $0</span>
+        </div>
+        <div class="option-grid">
+          <button class="choice-card-btn selected" data-promo="none" id="promo-none">
+            <span class="choice-name">🙅 不額外宣傳 ($0)</span>
+            <span class="choice-desc">靠自然過路客，無額外花費</span>
+          </button>
+          <button class="choice-card-btn" data-promo="flyer" id="promo-flyer">
+            <span class="choice-name">📄 發放折價傳單 ($150)</span>
+            <span class="choice-desc">人氣 +6，吸引鄰近班級同學</span>
+          </button>
+          <button class="choice-card-btn" data-promo="megaphone" id="promo-megaphone">
+            <span class="choice-name">📢 校園大聲公叫賣 ($300)</span>
+            <span class="choice-desc">人氣 +12，全場焦點客流大增</span>
+          </button>
+          <button class="choice-card-btn" data-promo="mascot" id="promo-mascot">
+            <span class="choice-name">🐔 雞排人偶熱舞 ($500)</span>
+            <span class="choice-desc">人氣 +20，引爆校慶排隊人潮</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. 攤位設備升級 (永久有效) -->
+      <div class="card-box">
+        <div class="card-header">
+          <span class="card-title">🛠️ 4. 攤位設備升級</span>
+          <span class="card-tag">永久效果</span>
+        </div>
+        <div class="option-grid">
+          <button class="choice-card-btn" id="upg-fryer">
+            <span class="choice-name" id="upg-fryer-title">⚡ 雙槽快炸鍋 ($600)</span>
+            <span class="choice-desc">每回合最大製作量 60 ➔ <strong>85 份</strong></span>
+          </button>
+          <button class="choice-card-btn" id="upg-sign">
+            <span class="choice-name" id="upg-sign-title">✨ LED閃亮招牌 ($500)</span>
+            <span class="choice-desc">每回合自動人氣 +5，吸客力提升</span>
+          </button>
+          <button class="choice-card-btn" id="upg-secret">
+            <span class="choice-name" id="upg-secret-title">🌶️ 獨門中藥醃料 ($550)</span>
+            <span class="choice-desc">香氣四溢，顧客對高價容忍度提升</span>
+          </button>
+          <button class="choice-card-btn" id="upg-tent">
+            <span class="choice-name" id="upg-tent-title">⛺ 加大型防水帳篷 ($450)</span>
+            <span class="choice-desc">下雨天客流減少幅度大幅減半！</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部結算與開始營業按鈕 -->
+    <footer class="action-footer">
+      <div class="summary-preview" id="footer-summary">
+        本回合預計支出：進貨 <strong>$1,050</strong> + 宣傳 <strong>$0</strong> = <strong style="color:#d62828;">$1,050</strong>（剩餘資金：$1,950）
+      </div>
+      <button class="px-btn" id="btn-start-round">🔥 開始本小時營業！</button>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 1：隨機突發事件視窗
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-event">
+    <div class="modal-box">
+      <span class="modal-badge" id="event-badge">⚡ 校園突發事件</span>
+      <h2 class="modal-title" id="event-title">事件標題</h2>
+      <div class="modal-body" id="event-desc">事件描述內容...</div>
+      <div class="event-choices" id="event-choices"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 2：單回合營業結果報表
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-report">
+    <div class="modal-box">
+      <span class="modal-badge" id="report-badge">📊 第 1 回合營業結算 (09:00 - 10:00)</span>
+      <h2 class="modal-title" id="report-title">本小時營業報表</h2>
+      <div id="report-event-note" style="background:#fff3e0; border:2px solid #4a2e1b; border-radius:6px; padding:6px 10px; font-size:0.85rem; font-weight:800; margin-bottom:8px;"></div>
+      <table class="report-table">
+        <tr>
+          <td>潛在來客數 / 實際成交</td>
+          <td id="rep-customers">0 人 / 0 份</td>
+        </tr>
+        <tr>
+          <td>本回合售價 × 銷量</td>
+          <td id="rep-revenue" style="color:#1b7a43;">+$0</td>
+        </tr>
+        <tr>
+          <td>進貨與宣傳支出</td>
+          <td id="rep-cost" style="color:#d62828;">-$0</td>
+        </tr>
+        <tr>
+          <td>未售出報廢雞排</td>
+          <td id="rep-waste" style="color:#7a5c43;">0 份</td>
+        </tr>
+        <tr class="report-highlight">
+          <td><strong>本回合淨損益</strong></td>
+          <td id="rep-profit">+$0</td>
+        </tr>
+        <tr>
+          <td>人氣變化 / 目前人氣</td>
+          <td id="rep-pop">+0 (50 / 100)</td>
+        </tr>
+      </table>
+      <button class="px-btn" id="btn-next-round" style="width:100%; background:#ffd166; font-size:1rem; padding:10px;">
+        ➡️ 進入下一時段
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       彈出視窗 3：校慶結束最終總結算
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-gameover">
+    <div class="modal-box">
+      <span class="modal-badge">🎉 15:00 校慶園遊會圓滿落幕</span>
+      <h2 class="modal-title" style="margin-bottom:8px;">安澤爆汁雞排｜最終經營戰報</h2>
+
+      <div class="rank-banner">
+        <div style="font-size:0.82rem; font-weight:800; color:var(--text-muted);">班級經營評價</div>
+        <div class="rank-grade" id="end-rank">S 級｜石榴雞排傳奇</div>
+        <div style="font-size:0.85rem; font-weight:800; margin-top:4px;" id="end-comment">評語內容</div>
+      </div>
+
+      <table class="report-table">
+        <tr>
+          <td>總營業額（6小時累計）</td>
+          <td id="end-revenue" style="color:#1b7a43;">$0</td>
+        </tr>
+        <tr>
+          <td>總投入成本（進貨+宣傳+設備）</td>
+          <td id="end-cost" style="color:#d62828;">$0</td>
+        </tr>
+        <tr class="report-highlight">
+          <td><strong>最終淨利（目標 $3,000）</strong></td>
+          <td id="end-profit">$0</td>
+        </tr>
+        <tr>
+          <td>累計服務顧客數</td>
+          <td id="end-customers">0 位</td>
+        </tr>
+        <tr>
+          <td>累計浪費報廢雞排</td>
+          <td id="end-waste">0 份</td>
+        </tr>
+      </table>
+
+      <button class="px-btn" id="btn-restart" style="width:100%; background:#2a9d8f; color:#fff; font-size:1.05rem; padding:11px;">
+        🔄 重新挑戰校慶經營！
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 《石榴雞排大亨 - 安澤爆汁雞排》核心遊戲引擎
+     * ==========================================================================
+     */
+
+    // 遊戲常數設定
+    const CONFIG = {
+      INITIAL_MONEY: 3000,
+      MAX_ROUNDS: 6,
+      START_HOUR: 9,
+      INITIAL_POP: 50,
+      MAX_POP: 100,
+      MIN_POP: 5,
+      UNIT_COST: 35,
+      SUGGESTED_PRICE: 65,
+      BASE_MAX_CAPACITY: 60,
+      GOAL_NET_PROFIT: 3000
+    };
+
+    // 宣傳方案設定
+    const PROMO_OPTIONS = {
+      none:      { name: "不額外宣傳", cost: 0,   popGain: 0,  demandBonus: 0 },
+      flyer:     { name: "發放折價傳單", cost: 150, popGain: 6,  demandBonus: 6 },
+      megaphone: { name: "校園大聲公叫賣", cost: 300, popGain: 12, demandBonus: 13 },
+      mascot:    { name: "雞排人偶熱舞", cost: 500, popGain: 20, demandBonus: 22 }
+    };
+
+    // 設備升級設定
+    const UPGRADE_OPTIONS = {
+      fryer:  { name: "雙槽快炸鍋", cost: 600 },
+      sign:   { name: "LED閃亮招牌", cost: 500 },
+      secret: { name: "獨門中藥醃料", cost: 550 },
+      tent:   { name: "加大型防水帳篷", cost: 450 }
+    };
+
+    // 隨機事件資料庫（包含必須做出選擇的互動事件與即時突發事件）
+    const RANDOM_EVENTS = [
+      {
+        id: "principal",
+        badge: "🎓 貴賓駕到",
+        title: "校長帶老師們來巡視攤位！",
+        desc: "校長帶著教務主任與班導師走過來，聞到安澤雞排的香味讚不絕口，打算現場買一批請老師們吃！你決定怎麼接待？",
+        choices: [
+          {
+            label: "🤝 熱情招待並免費加贈脆薯（花費 $150，人氣 +14，額外購買 10 份）",
+            apply: (ctx) => {
+              if (ctx.money < 150) {
+                return { text: "資金不足無法加贈脆薯，改以原價熱情接待（額外購買 6 份，人氣 +5）", moneyDelta: 0, popDelta: 5, extraDemand: 6, demandMult: 1.0, weather: "sunny" };
+              }
+              return { text: "校長龍心大悅在廣播點名表揚！額外買走 10 份且人氣大漲！", moneyDelta: -150, popDelta: 14, extraDemand: 10, demandMult: 1.15, weather: "sunny" };
+            }
+          },
+          {
+            label: "😊 禮貌微笑正常販售（無額外花費，額外購買 6 份，人氣 +6）",
+            apply: () => ({
+              text: "老師們買了 6 份雞排邊走邊誇獎好吃，攤位人氣穩健上升！",
+              moneyDelta: 0, popDelta: 6, extraDemand: 6, demandMult: 1.05, weather: "sunny"
+            })
+          }
+        ]
+      },
+      {
+        id: "rain",
+        badge: "🌧️ 天氣突變",
+        title: "天空突然烏雲密布下起大雨！",
+        desc: "午後雷陣雨突然傾盆而下，操場上的同學紛紛找地方躲雨，攤位前人潮明顯變少！你要如何應對？",
+        choices: [
+          {
+            label: "📢 推出「雨天暖胃現折5元」促銷（本回合售價 -5元，挽回部分客流）",
+            apply: (ctx) => {
+              const mult = ctx.upgrades.tent ? 0.92 : 0.78;
+              const tentMsg = ctx.upgrades.tent ? "（幸好有防水大帳篷遮雨！）" : "";
+              return {
+                text: `降價促銷成功吸引躲雨同學聚集${tentMsg}！`,
+                moneyDelta: 0, popDelta: 3, extraDemand: 4, demandMult: mult, priceOffset: -5, weather: "rain"
+              };
+            }
+          },
+          {
+            label: "☔ 堅守原價、專心維持炸雞品質（客流受雨勢影響減少）",
+            apply: (ctx) => {
+              const mult = ctx.upgrades.tent ? 0.82 : 0.62;
+              const tentMsg = ctx.upgrades.tent ? "大型防水帳篷替顧客擋住了雨，損失減半！" : "雨勢太大，不少同學懶得走出來買。";
+              return {
+                text: tentMsg,
+                moneyDelta: 0, popDelta: -2, extraDemand: 0, demandMult: mult, weather: "rain"
+              };
+            }
+          }
+        ]
+      },
+      {
+        id: "rival",
+        badge: "⚔️ 競爭對手出招",
+        title: "隔壁班推出「飲料買一送一」！",
+        desc: "隔壁班的珍珠奶茶攤突然喊出買一送一，把排隊人潮都吸過去了！眼看大家都在排隔壁，安澤雞排該怎麼反擊？",
+        choices: [
+          {
+            label: "🌶️ 免費提供「魔鬼特調椒鹽粉」試吃（花費 $120，人氣 +10，搶回客群）",
+            apply: (ctx) => {
+              if (ctx.money < 120) {
+                return { text: "資金不足購買特調粉，只好用力喊聲攬客（人氣 -3，客流微減）", moneyDelta: 0, popDelta: -3, extraDemand: 0, demandMult: 0.85, weather: "sunny" };
+              }
+              return {
+                text: "特調椒鹽香氣逼人，同學買完隔壁飲料順手就來買雞排！",
+                moneyDelta: -120, popDelta: 10, extraDemand: 6, demandMult: 1.1, weather: "sunny"
+              };
+            }
+          },
+          {
+            label: "🧘 不跟風削價，靠口碑穩紮穩打（無花費，客流小幅受影響）",
+            apply: () => ({
+              text: "雖然部分人潮被吸走，但老顧客依然忠實支持安澤雞排！",
+              moneyDelta: 0, popDelta: -4, extraDemand: 0, demandMult: 0.82, weather: "sunny"
+            })
+          }
+        ]
+      },
+      {
+        id: "dance_club",
+        badge: "💃 舞台活動",
+        title: "熱舞社在中央舞台開始熱力表演！",
+        desc: "全校尖叫聲四起！熱舞社表演吸引大量人潮湧向操場中央，表演結束後大家一定會肚子餓！",
+        choices: [
+          {
+            label: "🔥 趁勢加速備料迎接散場人潮（人氣 +8，本小時客流大幅提升 30%）",
+            apply: () => ({
+              text: "表演一結束，飢腸轆轆的觀眾立刻湧向安澤爆汁雞排！",
+              moneyDelta: 0, popDelta: 8, extraDemand: 8, demandMult: 1.3, weather: "sunny"
+            })
+          }
+        ]
+      },
+      {
+        id: "pta_order",
+        badge: "📦 大單上門",
+        title: "家長會志工團前來大量訂購！",
+        desc: "家長會長表示志工爸爸媽媽們辛苦了，想跟你們班訂購 15 份雞排當點心！但希望每份能折價 5 元，你願意接單嗎？",
+        choices: [
+          {
+            label: "✅ 爽快答應！保證保留 15 份優惠單（額外增加 15 份高確定性需求，人氣 +8）",
+            apply: () => ({
+              text: "家長會大單成交！只要庫存充足就能穩穩賺進大筆班費！",
+              moneyDelta: 0, popDelta: 8, extraDemand: 15, demandMult: 1.05, priceOffset: -3, weather: "sunny"
+            })
+          },
+          {
+            label: "🙅 庫存有限，婉拒折扣留給現場同學（人氣 +2，正常營業）",
+            apply: () => ({
+              text: "你禮貌婉拒了團購折扣，專心服務現場排隊的同學。",
+              moneyDelta: 0, popDelta: 2, extraDemand: 0, demandMult: 1.0, weather: "sunny"
+            })
+          }
+        ]
+      }
+    ];
+
+    // 遊戲狀態物件
+    let state = {};
+
+    function initGameState() {
+      state = {
+        money: CONFIG.INITIAL_MONEY,
+        round: 1,
+        popularity: CONFIG.INITIAL_POP,
+        stockToBuy: 30,
+        price: CONFIG.SUGGESTED_PRICE,
+        selectedPromo: "none",
+        upgrades: {
+          fryer: false,
+          sign: false,
+          secret: false,
+          tent: false
+        },
+        // 累計統計數據
+        totalRevenue: 0,
+        totalCost: 0,
+        totalCustomers: 0,
+        totalWaste: 0,
+        isSimulating: false,
+        usedEvents: []
+      };
+    }
+
+    // DOM 快取輔助
+    const $ = (id) => document.getElementById(id);
+
+    // 顯示輕量提示訊息 (取代 alert)
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = $("toast-msg");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    // 取得目前最大製作量上限
+    function getMaxCapacity() {
+      return state.upgrades.fryer ? 85 : CONFIG.BASE_MAX_CAPACITY;
+    }
+
+    // 取得本回合預估總支出（進貨 + 宣傳）
+    function getPlannedExpense() {
+      const stockCost = state.stockToBuy * CONFIG.UNIT_COST;
+      const promoCost = PROMO_OPTIONS[state.selectedPromo].cost;
+      return stockCost + promoCost;
+    }
+
+    // 根據資金自動修正不超過預算的進貨量
+    function clampStockToBudget() {
+      const maxCap = getMaxCapacity();
+      const promoCost = PROMO_OPTIONS[state.selectedPromo].cost;
+      const availableForStock = Math.max(0, state.money - promoCost);
+      const maxAffordable = Math.floor(availableForStock / CONFIG.UNIT_COST);
+      const allowedMax = Math.min(maxCap, maxAffordable);
+      if (state.stockToBuy > allowedMax) {
+        state.stockToBuy = allowedMax;
+      }
+      if (state.stockToBuy < 0) {
+        state.stockToBuy = 0;
+      }
+    }
+
+    /**
+     * ==========================================================================
+     * UI 渲染與互動更新
+     * ==========================================================================
+     */
+    function updateUI() {
+      clampStockToBudget();
+
+      // 1. 頂部 HUD 狀態
+      $("hud-money").textContent = `$${state.money.toLocaleString()}`;
+      $("hud-pop").textContent = `${state.popularity} / ${CONFIG.MAX_POP}`;
+
+      const startH = CONFIG.START_HOUR + state.round - 1;
+      const endH = startH + 1;
+      const fmtH = (h) => `${h < 10 ? "0" + h : h}:00`;
+      $("hud-time").textContent = `${fmtH(startH)} - ${fmtH(endH)} (第${state.round}/${CONFIG.MAX_ROUNDS}回合)`;
+
+      const currentNetProfit = state.money - CONFIG.INITIAL_MONEY;
+      const goalEl = $("hud-goal");
+      goalEl.textContent = `${currentNetProfit >= 0 ? "$" + currentNetProfit.toLocaleString() : "-$" + Math.abs(currentNetProfit).toLocaleString()} / $3,000`;
+      goalEl.style.color = currentNetProfit >= CONFIG.GOAL_NET_PROFIT ? "#1b7a43" : "#d9530f";
+
+      // 2. 進貨區顯示
+      const maxCap = getMaxCapacity();
+      $("tag-capacity").textContent = `上限 ${maxCap} 份`;
+      $("disp-stock").textContent = state.stockToBuy;
+      const stockCost = state.stockToBuy * CONFIG.UNIT_COST;
+      $("disp-stock-cost").textContent = `$${stockCost.toLocaleString()}`;
+
+      // 3. 售價區顯示
+      $("disp-price").textContent = state.price;
+      $("stall-price-sign").textContent = `特價 $${state.price} / 份`;
+      const unitProfit = state.price - CONFIG.UNIT_COST;
+      const profitEl = $("disp-unit-profit");
+      profitEl.textContent = `${unitProfit >= 0 ? "+$" + unitProfit : "-$" + Math.abs(unitProfit)}`;
+      profitEl.style.color = unitProfit > 0 ? "#1b7a43" : "#d62828";
+
+      const evalEl = $("disp-price-eval");
+      if (state.price <= 55) {
+        evalEl.textContent = "超佛心銅板價 🔥";
+        evalEl.style.color = "#e63946";
+      } else if (state.price <= 68) {
+        evalEl.textContent = "合理親民 👍";
+        evalEl.style.color = "#2a9d8f";
+      } else if (state.price <= 78) {
+        evalEl.textContent = "稍微偏貴 🤔";
+        evalEl.style.color = "#f4a261";
+      } else {
+        evalEl.textContent = "天價搶錢 💸";
+        evalEl.style.color = "#d62828";
+      }
+
+      // 4. 宣傳卡片狀態
+      const promoCost = PROMO_OPTIONS[state.selectedPromo].cost;
+      $("tag-promo-cost").textContent = `花費 $${promoCost}`;
+      Object.keys(PROMO_OPTIONS).forEach((key) => {
+        const btn = $(`promo-${key}`);
+        btn.classList.toggle("selected", state.selectedPromo === key);
+        // 若選取該宣傳會導致連1份雞排都買不起，則禁用
+        const optCost = PROMO_OPTIONS[key].cost;
+        btn.disabled = state.isSimulating || (optCost > state.money);
+      });
+
+      // 5. 設備升級卡片狀態
+      Object.keys(UPGRADE_OPTIONS).forEach((key) => {
+        const btn = $(`upg-${key}`);
+        const titleEl = $(`upg-${key}-title`);
+        const info = UPGRADE_OPTIONS[key];
+        if (state.upgrades[key]) {
+          btn.classList.add("purchased");
+          btn.disabled = true;
+          titleEl.textContent = `✅ ${info.name} (已安裝)`;
+        } else {
+          btn.classList.remove("purchased");
+          btn.disabled = state.isSimulating || (state.money < info.cost);
+          titleEl.textContent = `${key === 'fryer' ? '⚡' : key === 'sign' ? '✨' : key === 'secret' ? '🌶️' : '⛺'} ${info.name} ($${info.cost})`;
+        }
+      });
+
+      // 攤位升級 SVG 徽章顯示
+      $("badge-equip-fryer").style.display = state.upgrades.fryer ? "block" : "none";
+      $("badge-equip-sign").style.display = state.upgrades.sign ? "block" : "none";
+
+      // 6. 底部預覽與按鈕
+      const totalExp = getPlannedExpense();
+      const remainMoney = state.money - totalExp;
+      $("footer-summary").innerHTML = `
+        本回合預計支出：進貨 <strong>$${stockCost.toLocaleString()}</strong> + 宣傳 <strong>$${promoCost}</strong> = 
+        <strong style="color:#d62828;">$${totalExp.toLocaleString()}</strong>（營運後餘額：$${remainMoney.toLocaleString()}）
+      `;
+
+      // 控制按鈕鎖定狀態
+      const controlIds = [
+        "btn-stock-m10", "btn-stock-m1", "btn-stock-p1", "btn-stock-p10",
+        "btn-price-m5", "btn-price-m1", "btn-price-p1", "btn-price-p5",
+        "btn-start-round"
+      ];
+      controlIds.forEach((id) => {
+        $(id).disabled = state.isSimulating;
+      });
+    }
+
+    // 調整進貨數量
+    function changeStock(delta) {
+      if (state.isSimulating) return;
+      const maxCap = getMaxCapacity();
+      const promoCost = PROMO_OPTIONS[state.selectedPromo].cost;
+      const maxAffordable = Math.floor(Math.max(0, state.money - promoCost) / CONFIG.UNIT_COST);
+      const upperBound = Math.min(maxCap, maxAffordable);
+
+      let next = state.stockToBuy + delta;
+      if (next < 0) next = 0;
+      if (next > upperBound) {
+        next = upperBound;
+        if (maxAffordable < maxCap && delta > 0) {
+          showToast("資金不足，已達目前可購買的最大份數！");
+        } else if (delta > 0) {
+          showToast(`已達每回合最大製作量上限 (${maxCap} 份)！`);
+        }
+      }
+      state.stockToBuy = next;
+      updateUI();
+    }
+
+    // 調整售價
+    function changePrice(delta) {
+      if (state.isSimulating) return;
+      let next = state.price + delta;
+      if (next < 40) {
+        next = 40;
+        showToast("售價不可低於 $40（快賠本啦！）");
+      }
+      if (next > 120) {
+        next = 120;
+        showToast("售價最高上限為 $120！");
+      }
+      state.price = next;
+      updateUI();
+    }
+
+    // 購買永久設備升級
+    function buyUpgrade(key) {
+      if (state.isSimulating || state.upgrades[key]) return;
+      const info = UPGRADE_OPTIONS[key];
+      if (state.money < info.cost) {
+        showToast("班費資金不足，無法購買此設備！");
+        return;
+      }
+      state.money -= info.cost;
+      state.totalCost += info.cost;
+      state.upgrades[key] = true;
+
+      if (key === "sign") {
+        state.popularity = Math.min(CONFIG.MAX_POP, state.popularity + 5);
+      }
+
+      triggerMoneyPop();
+      spawnFloatingText(`-$${info.cost} 升級${info.name}!`, 140, 110, "#2a9d8f");
+      showToast(`🎉 成功安裝「${info.name}」！`);
+      updateUI();
+    }
+
+    // 觸發頂部金錢跳動效果
+    function triggerMoneyPop() {
+      const el = $("hud-money");
+      el.classList.remove("anim-pop");
+      void el.offsetWidth; // 強制 reflow
+      el.classList.add("anim-pop");
+    }
+
+    // 在場景中產生飄字特效
+    function spawnFloatingText(text, x, y, color = "#1b7a43") {
+      const scene = $("scene-container");
+      const el = document.createElement("div");
+      el.className = "floating-text";
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      scene.appendChild(el);
+      setTimeout(() => el.remove(), 1150);
+    }
+
+    // 初始化雨滴 DOM
+    function setupRainEffect() {
+      const layer = $("rain-layer");
+      layer.innerHTML = "";
+      for (let i = 0; i < 38; i++) {
+        const drop = document.createElement("div");
+        drop.className = "raindrop";
+        drop.style.left = `${Math.random() * 100}%`;
+        drop.style.animationDelay = `${Math.random() * 0.6}s`;
+        drop.style.animationDuration = `${0.45 + Math.random() * 0.3}s`;
+        layer.appendChild(drop);
+      }
+    }
+
+    /**
+     * ==========================================================================
+     * 核心顧客需求算法 & 回合營業流程
+     * ==========================================================================
+     */
+    function calculateCustomerDemand(effectivePrice, promoObj, eventEffect) {
+      // 1. 基礎客源（隨校園園遊會時段波動：11:00-13:00 中午用餐尖峰人最多）
+      const hourlyBase = [24, 30, 42, 40, 28, 22];
+      const baseDemand = hourlyBase[state.round - 1] || 28;
+
+      // 2. 人氣加成（人氣 50 為基準，每多 1 點人氣約增加 0.55 位顧客）
+      const popFactor = (state.popularity - 40) * 0.55;
+
+      // 3. 價格彈性（建議售價 $65；每貴 1 元減少需求，高於 $75 懲罰加劇）
+      const secretTolerance = state.upgrades.secret ? 6 : 0; // 獨門醃料提高顧客對價格接受度
+      const priceDiff = effectivePrice - (CONFIG.SUGGESTED_PRICE + secretTolerance);
+      let priceImpact = 0;
+      if (priceDiff > 0) {
+        // 漲價懲罰（非線性）
+        priceImpact = -(priceDiff * 1.15 + Math.pow(priceDiff, 1.35) * 0.25);
+      } else {
+        // 降價促銷獎勵
+        priceImpact = Math.abs(priceDiff) * 0.85;
+      }
+
+      // 4. 宣傳加成 + 隨機波動 (±12%)
+      const promoBonus = promoObj.demandBonus;
+      const randomNoise = 0.9 + Math.random() * 0.22;
+
+      let rawDemand = (baseDemand + popFactor + priceImpact + promoBonus) * randomNoise;
+      rawDemand = rawDemand * (eventEffect.demandMult || 1.0) + (eventEffect.extraDemand || 0);
+
+      return Math.max(3, Math.round(rawDemand));
+    }
+
+    // 開始本回合流程：先觸發隨機事件（約 80% 機率發生事件，確保豐富體驗）
+    function handleStartRound() {
+      if (state.isSimulating) return;
+      if (state.stockToBuy === 0) {
+        showToast("⚠️ 你進貨了 0 份雞排，這小時會完全沒東西賣喔！");
+      }
+
+      state.isSimulating = true;
+      updateUI();
+
+      // 挑選尚未發生過的隨機事件（若全發生過則重置池子）
+      let availableEvents = RANDOM_EVENTS.filter((e) => !state.usedEvents.includes(e.id));
+      if (availableEvents.length === 0) {
+        state.usedEvents = [];
+        availableEvents = [...RANDOM_EVENTS];
+      }
+
+      // 第1回合必定觸發事件讓玩家體驗，其餘回合 85% 機率觸發
+      const triggerEvent = (state.round === 1) || (Math.random() < 0.85);
+
+      if (triggerEvent) {
+        const chosenEvent = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+        state.usedEvents.push(chosenEvent.id);
+        openEventModal(chosenEvent);
+      } else {
+        runBusinessSimulation({
+          text: "風和日麗的校慶時段，同學們開心地逛著園遊會！",
+          moneyDelta: 0,
+          popDelta: 0,
+          extraDemand: 0,
+          demandMult: 1.0,
+          weather: "sunny"
+        });
+      }
+    }
+
+    // 打開隨機事件互動視窗
+    function openEventModal(eventObj) {
+      $("event-badge").textContent = eventObj.badge;
+      $("event-title").textContent = eventObj.title;
+      $("event-desc").textContent = eventObj.desc;
+
+      const choicesContainer = $("event-choices");
+      choicesContainer.innerHTML = "";
+
+      eventObj.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "event-choice-btn";
+        btn.textContent = choice.label;
+        btn.onclick = () => {
+          $("modal-event").classList.remove("active");
+          const resultEffect = choice.apply(state);
+          runBusinessSimulation(resultEffect);
+        };
+        choicesContainer.appendChild(btn);
+      });
+
+      $("modal-event").classList.add("active");
+    }
+
+    /**
+     * ==========================================================================
+     * 執行營業動畫模擬（像素顧客排隊購買 + 金錢即時增加）
+     * ==========================================================================
+     */
+    function runBusinessSimulation(eventEffect) {
+      // 切換天氣背景
+      const scene = $("scene-container");
+      if (eventEffect.weather === "rain") {
+        scene.classList.add("weather-rain");
+      } else {
+        scene.classList.remove("weather-rain");
+      }
+
+      $("scene-status-pill").textContent = `📣 ${eventEffect.text}`;
+
+      // 扣除進貨成本與宣傳費
+      const promoObj = PROMO_OPTIONS[state.selectedPromo];
+      const stockCost = state.stockToBuy * CONFIG.UNIT_COST;
+      const roundExpense = stockCost + promoObj.cost - (eventEffect.moneyDelta || 0);
+
+      state.money -= (stockCost + promoObj.cost);
+      state.money += (eventEffect.moneyDelta || 0);
+      state.totalCost += Math.max(0, roundExpense);
+
+      // 計算實際售價與顧客需求
+      const effectivePrice = Math.max(35, state.price + (eventEffect.priceOffset || 0));
+      const totalDemand = calculateCustomerDemand(effectivePrice, promoObj, eventEffect);
+      const maxCap = getMaxCapacity();
+      const availableChicken = Math.min(state.stockToBuy, maxCap);
+      const actualSold = Math.min(availableChicken, totalDemand);
+      const wastedCount = Math.max(0, availableChicken - actualSold);
+
+      // 更新展示櫃雞排圖示
+      renderDisplayChicken(availableChicken);
+
+      // 產生像素排隊顧客動畫
+      const lane = $("customer-lane");
+      lane.innerHTML = "";
+      const visualCustomerCount = Math.min(12, Math.max(actualSold > 0 ? 2 : 0, Math.ceil(totalDemand / 4)));
+      const shirtColors = ["#e63946", "#457b9d", "#2a9d8f", "#f4a261", "#9b5de5", "#00bbf9"];
+      const hairColors = ["#2b1d12", "#4a2e1b", "#1d3557", "#6d597a"];
+
+      const customerEls = [];
+      for (let i = 0; i < visualCustomerCount; i++) {
+        const cust = document.createElement("div");
+        cust.className = "pixel-customer walking";
+        cust.style.left = `${480 + i * 52}px`;
+        const sColor = shirtColors[i % shirtColors.length];
+        const hColor = hairColors[i % hairColors.length];
+
+        cust.innerHTML = `
+          <div class="customer-bubble">🍗</div>
+          <svg width="38" height="48" viewBox="0 0 38 48">
+            <rect x="9" y="4" width="20" height="18" rx="4" fill="#ffddb3" stroke="#3b2314" stroke-width="2"/>
+            <rect x="8" y="2" width="22" height="7" rx="2" fill="${hColor}"/>
+            <rect x="13" y="11" width="3" height="3" fill="#3b2314"/>
+            <rect x="21" y="11" width="3" height="3" fill="#3b2314"/>
+            <rect x="8" y="22" width="22" height="16" rx="3" fill="${sColor}" stroke="#3b2314" stroke-width="2"/>
+            <rect x="11" y="38" width="6" height="8" fill="#2b2d42"/>
+            <rect x="21" y="38" width="6" height="8" fill="#2b2d42"/>
+          </svg>
+        `;
+        lane.appendChild(cust);
+        customerEls.push(cust);
+
+        // 顧客依序走向攤位排隊
+        setTimeout(() => {
+          cust.style.left = `${10 + i * 44}px`;
+        }, 60 + i * 90);
+      }
+
+      // 逐步結算銷售動畫
+      let step = 0;
+      const totalSteps = Math.max(1, Math.min(10, actualSold));
+      const soldPerStep = actualSold > 0 ? Math.ceil(actualSold / totalSteps) : 0;
+      let remainingToAnimate = actualSold;
+
+      const simInterval = setInterval(() => {
+        if (remainingToAnimate > 0 && step < totalSteps) {
+          const batch = Math.min(soldPerStep, remainingToAnimate);
+          remainingToAnimate -= batch;
+          const earned = batch * effectivePrice;
+          state.money += earned;
+          $("hud-money").textContent = `$${state.money.toLocaleString()}`;
+          triggerMoneyPop();
+
+          // 飄字特效
+          spawnFloatingText(`+$${earned}`, 190 + (step % 3) * 25, 115, "#1b7a43");
+
+          // 更新剩餘庫存視覺
+          renderDisplayChicken(remainingToAnimate);
+
+          // 讓排在最前面的顧客開心地離開
+          if (customerEls[step]) {
+            const c = customerEls[step];
+            c.querySelector(".customer-bubble").textContent = "😋讚!";
+            c.style.opacity = "0";
+            c.style.transform = "translateY(-15px)";
+          }
+          step++;
+        } else {
+          clearInterval(simInterval);
+
+          // 若供不應求，顯示售罄提示
+          if (totalDemand > availableChicken) {
+            spawnFloatingText("🔥 提早售罄！供不應求！", 165, 95, "#e63946");
+          }
+
+          // 計算人氣增減
+          let popChange = promoObj.popGain + (eventEffect.popDelta || 0);
+          if (state.upgrades.sign) popChange += 3;
+          if (effectivePrice <= 58 && actualSold > 0) popChange += 4;
+          if (effectivePrice >= 80) popChange -= 6;
+          if (totalDemand > availableChicken + 8) popChange -= 3; // 買不到的小小抱怨
+
+          const prevPop = state.popularity;
+          state.popularity = Math.max(CONFIG.MIN_POP, Math.min(CONFIG.MAX_POP, state.popularity + popChange));
+          const actualPopDiff = state.popularity - prevPop;
+
+          // 更新累計數據
+          const roundRevenue = actualSold * effectivePrice;
+          const roundNet = roundRevenue - roundExpense;
+          state.totalRevenue += roundRevenue;
+          state.totalCustomers += actualSold;
+          state.totalWaste += wastedCount;
+
+          setTimeout(() => {
+            lane.innerHTML = "";
+            renderDisplayChicken(4);
+            openRoundReportModal({
+              totalDemand,
+              actualSold,
+              effectivePrice,
+              roundRevenue,
+              roundExpense,
+              wastedCount,
+              roundNet,
+              actualPopDiff,
+              eventText: eventEffect.text
+            });
+          }, 650);
+        }
+      }, 240);
+    }
+
+    // 動態更新保溫櫃中的雞排數量 SVG
+    function renderDisplayChicken(count) {
+      const container = $("svg-chicken-stock");
+      const showCount = count <= 0 ? 0 : Math.min(4, Math.ceil(count / 8));
+      const coords = [
+        [176, 156],
+        [200, 156],
+        [176, 177],
+        [200, 177]
+      ];
+      container.innerHTML = "";
+      for (let i = 0; i < showCount; i++) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        el.setAttribute("cx", coords[i][0]);
+        el.setAttribute("cy", coords[i][1]);
+        el.setAttribute("rx", "10");
+        el.setAttribute("ry", "6");
+        el.setAttribute("fill", "#e07a5f");
+        el.setAttribute("stroke", "#3b2314");
+        el.setAttribute("stroke-width", "1.5");
+        container.appendChild(el);
+      }
+    }
+
+    // 打開單回合營業報表視窗
+    function openRoundReportModal(rep) {
+      const startH = CONFIG.START_HOUR + state.round - 1;
+      const endH = startH + 1;
+      const fmtH = (h) => `${h < 10 ? "0" + h : h}:00`;
+
+      $("report-badge").textContent = `📊 第 ${state.round} 回合營業結算 (${fmtH(startH)} - ${fmtH(endH)})`;
+      $("report-event-note").textContent = `📌 本時段動態：${rep.eventText}`;
+      $("rep-customers").textContent = `${rep.totalDemand} 人想買 / 成交 ${rep.actualSold} 份`;
+      $("rep-revenue").textContent = `+$${rep.roundRevenue.toLocaleString()} ($${rep.effectivePrice} × ${rep.actualSold})`;
+      $("rep-cost").textContent = `-$${rep.roundExpense.toLocaleString()}`;
+      $("rep-waste").textContent = rep.wastedCount > 0 ? `${rep.wastedCount} 份 (已全數報廢)` : `0 份 (完美完售！)`;
+
+      const profitEl = $("rep-profit");
+      profitEl.textContent = rep.roundNet >= 0 ? `+$${rep.roundNet.toLocaleString()}` : `-$${Math.abs(rep.roundNet).toLocaleString()}`;
+      profitEl.style.color = rep.roundNet >= 0 ? "#1b7a43" : "#d62828";
+
+      const popSign = rep.actualPopDiff >= 0 ? `+${rep.actualPopDiff}` : `${rep.actualPopDiff}`;
+      $("rep-pop").textContent = `${popSign} (${state.popularity} / ${CONFIG.MAX_POP})`;
+
+      const nextBtn = $("btn-next-round");
+      if (state.round >= CONFIG.MAX_ROUNDS) {
+        nextBtn.textContent = "🏆 查看校慶最終總成績！";
+      } else {
+        nextBtn.textContent = `➡️ 進入第 ${state.round + 1} 回合 (${fmtH(endH)} - ${fmtH(endH + 1)})`;
+      }
+
+      $("modal-report").classList.add("active");
+    }
+
+    // 進入下一回合或結算結局
+    function proceedNextRound() {
+      $("modal-report").classList.remove("active");
+      $("scene-container").classList.remove("weather-rain");
+
+      if (state.round >= CONFIG.MAX_ROUNDS) {
+        showGameOverModal();
+        return;
+      }
+
+      state.round += 1;
+      state.selectedPromo = "none"; // 每回合宣傳需重新選擇
+      state.isSimulating = false;
+      $("scene-status-pill").textContent = "☀️ 新時段開始！請調整進貨與定價策略。";
+      updateUI();
+    }
+
+    // 顯示遊戲結束最終結算視窗
+    function showGameOverModal() {
+      const finalNetProfit = state.money - CONFIG.INITIAL_MONEY;
+
+      $("end-revenue").textContent = `$${state.totalRevenue.toLocaleString()}`;
+      $("end-cost").textContent = `$${state.totalCost.toLocaleString()}`;
+
+      const profitEl = $("end-profit");
+      profitEl.textContent = finalNetProfit >= 0
+        ? `+$${finalNetProfit.toLocaleString()} (總資金 $${state.money.toLocaleString()})`
+        : `-$${Math.abs(finalNetProfit).toLocaleString()} (總資金 $${state.money.toLocaleString()})`;
+      profitEl.style.color = finalNetProfit >= CONFIG.GOAL_NET_PROFIT ? "#1b7a43" : "#d62828";
+
+      $("end-customers").textContent = `${state.totalCustomers} 位同學與師長`;
+      $("end-waste").textContent = `${state.totalWaste} 份`;
+
+      // 經營評價分級
+      let rankText = "";
+      let commentText = "";
+      if (finalNetProfit >= 4500) {
+        rankText = "SSS 級｜石榴雞排之神 👑";
+        commentText = "太神啦！全校師生都為安澤爆汁雞排瘋狂，班費直接賺到畢業旅行都夠用！";
+      } else if (finalNetProfit >= CONFIG.GOAL_NET_PROFIT) {
+        rankText = "S 級｜金牌攤位大亨 🏆";
+        commentText = "恭喜達成目標淨利 $3,000！精準的進貨與定價讓班級園遊會大獲全勝！";
+      } else if (finalNetProfit >= 1500) {
+        rankText = "A 級｜優秀班級幹部 👍";
+        commentText = "穩紮穩打賺了不少班費！若能再多利用宣傳與設備升級，一定能突破 $3,000！";
+      } else if (finalNetProfit >= 0) {
+        rankText = "B 級｜新手小老闆 🍗";
+        commentText = "雖然有小賺一筆，但離 $3,000 目標還有一段距離，注意控制報廢數量喔！";
+      } else {
+        rankText = "C 級｜悲情洗碗工 💦";
+        commentText = "哎呀，班費虧損了！進貨太多導致報廢或宣傳花太兇，快點擊重新挑戰雪恥吧！";
+      }
+
+      $("end-rank").textContent = rankText;
+      $("end-comment").textContent = commentText;
+
+      $("modal-gameover").classList.add("active");
+    }
+
+    // 重置遊戲並重新遊玩
+    function restartGame() {
+      $("modal-gameover").classList.remove("active");
+      $("modal-report").classList.remove("active");
+      $("modal-event").classList.remove("active");
+      $("scene-container").classList.remove("weather-rain");
+      $("customer-lane").innerHTML = "";
+      $("scene-status-pill").textContent = "☀️ 天氣晴朗｜準備設定本回合進貨與售價！";
+
+      initGameState();
+      renderDisplayChicken(4);
+      updateUI();
+      showToast("🔄 遊戲已重置，祝安澤爆汁雞排生意興隆！");
+    }
+
+    /**
+     * ==========================================================================
+     * 綁定所有按鈕事件監聽器
+     * ==========================================================================
+     */
+    function bindEvents() {
+      // 進貨數量按鈕
+      $("btn-stock-m10").addEventListener("click", () => changeStock(-10));
+      $("btn-stock-m1").addEventListener("click", () => changeStock(-1));
+      $("btn-stock-p1").addEventListener("click", () => changeStock(1));
+      $("btn-stock-p10").addEventListener("click", () => changeStock(10));
+
+      // 售價按鈕
+      $("btn-price-m5").addEventListener("click", () => changePrice(-5));
+      $("btn-price-m1").addEventListener("click", () => changePrice(-1));
+      $("btn-price-p1").addEventListener("click", () => changePrice(1));
+      $("btn-price-p5").addEventListener("click", () => changePrice(5));
+
+      // 宣傳選擇按鈕
+      Object.keys(PROMO_OPTIONS).forEach((key) => {
+        $(`promo-${key}`).addEventListener("click", () => {
+          if (state.isSimulating) return;
+          if (PROMO_OPTIONS[key].cost > state.money) {
+            showToast("資金不足，無法選擇此宣傳方案！");
+            return;
+          }
+          state.selectedPromo = key;
+          updateUI();
+        });
+      });
+
+      // 設備升級按鈕
+      Object.keys(UPGRADE_OPTIONS).forEach((key) => {
+        $(`upg-${key}`).addEventListener("click", () => buyUpgrade(key));
+      });
+
+      // 開始營業 / 下一回合 / 重新遊玩
+      $("btn-start-round").addEventListener("click", handleStartRound);
+      $("btn-next-round").addEventListener("click", proceedNextRound);
+      $("btn-restart").addEventListener("click", restartGame);
+    }
+
+    // 啟動遊戲
+    window.addEventListener("DOMContentLoaded", () => {
+      setupRainEffect();
+      initGameState();
+      bindEvents();
+      updateUI();
+    });
+  </script>
+</body>
+</html>
