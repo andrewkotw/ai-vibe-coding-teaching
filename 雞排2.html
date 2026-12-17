@@ -1937,6 +1937,19 @@
     const INITIAL_POPULARITY = 20;
     const POP_LEVELS = ['🌱 初試身手', '🌱 校慶新攤', '😊 小有名氣', '🔥 人氣攤位', '⭐ 校園名店', '👑 傳說雞排'];
     const popularityLevel = points => POP_LEVELS[Math.floor(points / 20)];
+
+    // 僅折算跨過門檻的正成長，負面口碑仍全額扣除。
+    function settlePopularity(current, points) {
+        if (points <= 0) return Math.max(0, current + points);
+        let value = current;
+        for (const [limit, cost] of [[70, 1], [90, 1.5], [100, 3]]) {
+            if (value >= limit) continue;
+            const spent = Math.min(points, (limit - value) * cost);
+            value += spent / cost;
+            points -= spent;
+        }
+        return Math.round(value);
+    }
     const UNIT_COST = 35;
     const BASE_CAPACITY = 60;
     const PERIODS = [
@@ -1993,6 +2006,7 @@
             money: INITIAL_MONEY,
             popularity: INITIAL_POPULARITY,
             pendingReferrals: 0,
+            storyCount: 0,
             stockToBuy: 20, // 本回合預計進貨數量
             price: 65,      // 雞排售價
             promoId: null,
@@ -2743,10 +2757,17 @@
         // 上一時段的推薦在本次結算才入帳，下次備貨預測才會反映。
         const referrals = state.pendingReferrals;
         const promo = PROMOTIONS[state.promoId];
+        // 同一天重複曝光，能再觸及的新同學會變少。
+        let promoReferrals = promo?.referrals ?? 0;
+        if (state.promoId === 'social') {
+            state.storyCount++;
+            if (state.storyCount === 2) promoReferrals = 4;
+            if (state.storyCount >= 3) promoReferrals = 1;
+        }
         const value = ctx.effectivePrice <= 58 ? 10 : ctx.effectivePrice <= 63 ? 5 : 0;
         const reach = Math.min(1, sold / 15);
         state.pendingReferrals = state.round < MAX_ROUNDS
-            ? Math.round(reach * Math.min(14, value + (promo?.referrals ?? 0) + (ctx.referrals ?? 0)))
+            ? Math.round(reach * Math.min(14, value + promoReferrals + (ctx.referrals ?? 0)))
             : 0;
         const reputation = {
             '事件': ctx.popDelta,
@@ -2976,7 +2997,7 @@
         // 更新資金與人氣
         state.money += data.revenue;
         const oldPop = state.popularity;
-        state.popularity = Math.min(100, Math.max(0, state.popularity + data.popDelta));
+        state.popularity = settlePopularity(oldPop, data.popDelta);
         const actualPopDiff = state.popularity - oldPop;
 
         if (data.revenue > 0) {
@@ -3024,7 +3045,11 @@
         el('pop-stage').textContent = (actualPopDiff > 0 && level !== popularityLevel(oldPop) ? '升級！' : '') + level;
         const parts = Object.entries(data.reputation).filter(([,value]) => value)
             .map(([source,value]) => source + (value > 0 ? ' +' : ' ') + value);
-        if (data.popDelta !== actualPopDiff) parts.push(state.popularity === 100 ? '已達上限 100' : '最低為 0');
+        if (data.popDelta !== actualPopDiff) {
+            if (state.popularity === 100) parts.push('已達上限 100');
+            else if (state.popularity === 0) parts.push('最低為 0');
+            else parts.push(`口碑 +${data.popDelta}，高人氣折算後 +${actualPopDiff}`);
+        }
         el('pop-details').textContent = parts.join(' · ') || '本回合人氣維持不變';
         const fill = el('pop-fill');
         fill.style.width = state.popularity + '%';
