@@ -1,0 +1,3641 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>石榴雞排大亨 1.3 — 人氣與口碑</title>
+    <style>
+        /* 日系像素與復古掌機風格設計 */
+        :root {
+            --bg-color: #fdf6e3;
+            --panel-bg: #fffbf0;
+            --border-color: #4a3525;
+            --accent-orange: #ff7b00;
+            --accent-red: #e63946;
+            --accent-green: #2a9d8f;
+            --accent-yellow: #ffb703;
+            --text-main: #3d2b1f;
+            --text-muted: #7f6a5b;
+            --shadow-color: rgba(74, 53, 37, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", monospace, sans-serif;
+        }
+
+        body {
+            background-color: #2b211a;
+            background-image: radial-gradient(#3d2e24 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        /* 遊戲主容器 */
+        #game-container {
+            width: 100%;
+            max-width: 960px;
+            background-color: var(--bg-color);
+            border: 4px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 0 var(--border-color), 0 15px 25px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* 頂部狀態列 */
+        header {
+            background-color: #ff9f1c;
+            border-bottom: 4px solid var(--border-color);
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-title h1 {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 2px 2px 0 var(--border-color), -1px -1px 0 var(--border-color), 1px -1px 0 var(--border-color), -1px 1px 0 var(--border-color);
+            letter-spacing: 1px;
+        }
+
+        .badge-school {
+            background: var(--accent-red);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+        }
+
+        #btn-fullscreen {
+            white-space: nowrap;
+        }
+
+        .header-actions, .score-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        #fullscreen-status {
+            flex: 0 0 100%;
+            font-size: .85rem;
+            font-weight: bold;
+        }
+
+        #fullscreen-status:empty { display: none; }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .stat-box {
+            background: var(--panel-bg);
+            border: 3px solid var(--border-color);
+            border-radius: 10px;
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 3px 0 var(--border-color);
+            position: relative;
+        }
+
+        .stat-icon {
+            font-size: 1.1rem;
+        }
+
+        .stat-value.money { color: #d97706; }
+        .stat-value.pop { color: #e63946; }
+        #stat-pop-box {
+            background: linear-gradient(90deg, #ff9567 var(--pop,20%), #eedfc6 0) center bottom / 100% 4px no-repeat, var(--panel-bg);
+        }
+        #pop-level { align-self: flex-start; background: #fff1bd; }
+        #pop-level.star { background: #ffcf40; box-shadow: 0 0 10px #fff5a7; }
+        .pop-receipt { padding: 8px 10px; border: 2px solid #915522; border-radius: 9px; background: #fff2cc; font-size: .88rem; }
+        #rep-pop-change { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px; }
+        .pop-track { height: 10px; background: #dac7a8; border-radius: 5px; margin: 6px 0; overflow: hidden; }
+        #pop-fill { height: 100%; background: linear-gradient(90deg,#ffb21e,#ed6042); border-radius: inherit; }
+        #pop-details { font-size: .8rem; font-weight: bold; color: #724124; }
+        #end-pop { font-size: .86rem; margin: 8px 0; font-weight: 800; }
+        #modal-report .modal-body { gap: 8px; padding: 12px; }
+        #modal-report .report-grid { padding: 8px 10px; gap: 3px; }
+        #modal-report .report-row { padding-block: 1px; }
+        #modal-report .btn-primary-modal { padding-block: 9px; }
+        @media (min-width: 760px) {
+            #modal-report .modal-box { width: min(690px, 90vw); }
+            #modal-report .report-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+            #modal-report .report-row { flex-wrap: wrap; padding-block: 4px; font-size: .89rem; }
+        }
+        @media (max-width: 600px) {
+            #pop-level { padding: 2px 5px; font-size: .7rem; }
+        }
+        .stat-value.time { color: #2563eb; }
+        .stat-value.goal { color: #16a34a; }
+
+        /* 浮動文字特效 (金錢/人氣增減) */
+        .floating-text {
+            position: absolute;
+            font-weight: 900;
+            font-size: 1rem;
+            pointer-events: none;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 50;
+            text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-30px) scale(1.2); }
+        }
+
+        /* 視覺舞台區 (SVG 攤位與顧客動畫) */
+        #stage-area {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(180deg, #8ecae6 0%, #bde0fe 65%, #e9edc9 65%, #ccd5ae 100%);
+            border-bottom: 4px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        /* 備貨時的雲量表示預報，實際降雨仍在開店時抽選。 */
+        #forecast-sky {
+            position: absolute;
+            inset: 0 0 35%;
+            pointer-events: none;
+            background: linear-gradient(rgb(64 86 121 / var(--cloud-cover)), transparent);
+        }
+        .forecast-cloud {
+            position: absolute;
+            width: 14%;
+            aspect-ratio: 3.2;
+            background: var(--cloud-color);
+            box-shadow: inset 0 -0.45em #6687ac40;
+            clip-path: polygon(0 65%, 9% 65%, 9% 46%, 22% 46%, 22% 25%, 31% 25%, 31% 0, 55% 0, 55% 16%, 64% 16%, 64% 43%, 78% 43%, 78% 55%, 91% 55%, 91% 73%, 100% 73%, 100% 100%, 0 100%);
+        }
+        .forecast-cloud:nth-child(1) { left: 14%; top: 33%; }
+        .forecast-cloud:nth-child(2) { right: 9%; top: 46%; width: 16%; }
+        .forecast-cloud:nth-child(3) { left: 3%; top: 63%; width: 10%; }
+        .forecast-cloud:nth-child(4) { right: 23%; top: 23%; width: 10%; }
+        .forecast-cloud:nth-child(5) { left: 23%; top: 7%; width: 12%; }
+        .forecast-cloud:nth-child(6) { right: 1%; top: 25%; width: 11%; }
+        @media (prefers-reduced-motion: no-preference) {
+            .forecast-cloud {
+                --drift: 1;
+                animation: cloud-drift 16s linear -2s infinite;
+            }
+            .forecast-cloud:nth-child(even) { --drift: -1; }
+            .forecast-cloud:nth-child(2) { animation-duration: 21s; animation-delay: -13s; }
+            .forecast-cloud:nth-child(3) { animation-duration: 14s; animation-delay: -6s; }
+            .forecast-cloud:nth-child(4) { animation-duration: 19s; animation-delay: -4s; }
+            .forecast-cloud:nth-child(5) { animation-duration: 23s; animation-delay: -17s; }
+            .forecast-cloud:nth-child(6) { animation-duration: 17s; animation-delay: -3s; }
+            @keyframes cloud-drift {
+                0%, 100% { transform: translate(0, 0); }
+                12.5% { transform: translate(calc(7% * var(--drift)), -5%); }
+                25% { transform: translate(calc(23% * var(--drift)), -9%); }
+                37.5% { transform: translate(calc(39% * var(--drift)), -6%); }
+                50% { transform: translate(calc(46% * var(--drift)), 0); }
+                62.5% { transform: translate(calc(39% * var(--drift)), 6%); }
+                75% { transform: translate(calc(23% * var(--drift)), 9%); }
+                87.5% { transform: translate(calc(7% * var(--drift)), 5%); }
+            }
+        }
+        @media (max-width: 600px) {
+            .forecast-cloud:nth-child(1) { left: 2%; top: 26%; width: 23%; }
+            .forecast-cloud:nth-child(2) { right: 2%; top: 27%; width: 21%; }
+            .forecast-cloud:nth-child(3) { left: 4%; top: 48%; }
+            .forecast-cloud:nth-child(4) { right: 19%; top: 9%; width: 16%; }
+            .forecast-cloud:nth-child(5) { left: 22%; top: 20%; }
+            .forecast-cloud:nth-child(6) { right: 3%; top: 48%; }
+        }
+
+        /* 每小時的光線與攤位投影，重播沿用相同時段。 */
+        :is(#stage-area, .replay-scene)[data-hour] {
+            background: radial-gradient(ellipse 42% 78% at var(--sun) 0%, var(--glow), transparent),
+                linear-gradient(var(--sky), var(--horizon) 65%, var(--grass) 65%, #c9d3a8);
+        }
+        [data-hour="0"] { --sun: 5%; --glow: #fff5caab; --sky: #91cbe7; --horizon: #dbf3fa; --grass: #e6eccb; --shade: 19px; }
+        [data-hour="1"] { --sun: 20%; --glow: #fffcdf99; --sky: #7bc5ed; --horizon: #c5ecff; --grass: #e8f0c4; --shade: 12px; }
+        [data-hour="2"] { --sun: 36%; --glow: #fffde5ad; --sky: #66bcec; --horizon: #c3edff; --grass: #edf1c0; --shade: 6px; }
+        [data-hour="3"] { --sun: 50%; --glow: #fffbd1d9; --sky: #59b5eb; --horizon: #c8f2ff; --grass: #f7f4bd; --shade: 0px; }
+        [data-hour="4"] { --sun: 71%; --glow: #fff2b8c9; --sky: #8bc9e6; --horizon: #ffefcb; --grass: #f5e8af; --shade: -9px; }
+        [data-hour="5"] { --sun: 93%; --glow: #ffdf83da; --sky: #a0cadc; --horizon: #ffdbaf; --grass: #f5d89f; --shade: -18px; }
+        [data-hour] .stall-shadow { transform: translateX(var(--shade)); }
+        [data-hour]:has(.rain-mode) { --glow: transparent; --sky: #65819c; --horizon: #b8ced9; --grass: #d4dbbe; --shade: 0px; }
+        #title-wall { width: min(860px, calc(100% - 44px)); }
+        #title-wall .shop-header { z-index: 3; }
+        #title-progress { width: 100%; height: 15px; accent-color: #21867a; margin: 6px 0; }
+        #title-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+        .title-tile { padding: 10px; background: #f0e9df; border: 2px dashed #af9882; border-radius: 10px; color: #675343; }
+        .title-tile.earned { background: #fff1bc; border: 2px solid #99601c; box-shadow: 0 3px #99601c; color: #573915; }
+        .title-tile summary { cursor: pointer; font-size: .92rem; font-weight: 900; }
+        .title-tile small { float: right; color: #79502b; font-size: .72rem; }
+        .title-tile p { margin-top: 7px; font-size: .83rem; line-height: 1.5; }
+        #title-count { font-weight: 900; color: #165f55; }
+        #title-count.complete { background: #ffdb78; border-radius: 8px; padding: 10px; text-align: center; }
+        #new-titles { color: #8d4000; font-weight: 900; font-size: .88rem; line-height: 1.6; }
+        @media (max-width: 640px) { #title-grid { grid-template-columns: 1fr; } }
+        #challenge-dialog, #clear-dialog { width: min(440px, calc(100% - 44px)); }
+        #btn-clear-records { color: #a02323; margin-left: auto; }
+        #clear-description { margin: 14px 0; }
+        #confirm-clear { background: #aa2929; color: white; }
+        #clear-dialog .score-actions { justify-content: flex-end; }
+        #leaderboard-name-form[hidden] { display: none; }
+        #challenge-code { width: 100%; padding: 9px; margin: 8px 0; font: inherit; user-select: text; border: 2px solid var(--border-color); border-radius: 8px; }
+        #challenge-form button[type="submit"], #btn-challenge.active { background: #ffce54; }
+        #end-style { background: #fff3cc; color: #543214; border: 2px dashed #bf803a; border-radius: 8px; padding: 8px; margin: 10px 0; font-size: .9rem; }
+        .customer-thought {
+            position: absolute; bottom: calc(100% + 22px); left: 50%; transform: translateX(-50%);
+            background: #fffbea; color: #422719; padding: 4px 7px; border: 2px solid #422719;
+            border-radius: 10px 10px 10px 2px; white-space: nowrap; font-size: 12px; font-weight: bold;
+        }
+        @media (max-width: 600px) {
+            .time-buttons .small-button { padding: 5px; font-size: 12px; }
+            .time-buttons { flex-wrap: wrap; justify-content: flex-end; }
+        }
+
+        /* 天氣特效層 */
+        #weather-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+            transition: background 0.5s;
+        }
+
+        .rain-mode {
+            background: rgba(30, 58, 138, 0.25);
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.75);
+            top: -20px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(var(--rain-fall, 270px)) translateX(-15px); }
+        }
+
+        /* 攤位 SVG 容器 */
+        #stall-wrapper {
+            position: absolute;
+            left: 50%;
+            bottom: 38px;
+            transform: translateX(-50%);
+            width: min(calc(100% - 12px), 370px);
+            aspect-ratio: 370 / 194;
+            z-index: 5;
+        }
+
+        [data-stall-upgrade][hidden], [data-stall-base][hidden] {
+            display: none;
+        }
+
+        .fryer-steam {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            pointer-events: none;
+            filter: drop-shadow(0 0 1px #ad723d66);
+        }
+        .fryer-steam path { opacity: 0; }
+        @media (prefers-reduced-motion: no-preference) {
+            .fryer-steam path { animation: steam-rise 3.2s ease-in-out infinite; }
+            .fryer-steam path:nth-child(2) { animation-delay: -1.8s; animation-duration: 3.7s; }
+            .fryer-steam path:nth-child(3) { animation-delay: -2.5s; animation-duration: 2.9s; }
+            @keyframes steam-rise {
+                0%   { opacity: 0; transform: translate(0, 2px); }
+                32%  { opacity: .78; transform: translate(-1px, -2px); }
+                65%  { opacity: .5; transform: translate(1.5px, -7px); }
+                100% { opacity: 0; transform: translate(-1px, -13px); }
+            }
+        }
+
+        #greet-vendor {
+            position: absolute;
+            inset: 7% 14% 10%;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        #vendor-line {
+            position: absolute;
+            left: 56%;
+            bottom: 57%;
+            width: max-content;
+            max-width: 43%;
+            padding: .45em .7em;
+            background: #fffbea;
+            color: #422719;
+            border: 3px solid #422719;
+            border-radius: 14px 14px 14px 4px;
+            box-shadow: 0 4px 0 #42271938;
+            font-size: clamp(13px, 1.65dvh, 18px);
+            font-weight: 900;
+            line-height: 1.4;
+            text-wrap: balance;
+            pointer-events: none;
+            transform-origin: bottom left;
+        }
+        #vendor-line:empty { display: none; }
+        #vendor-line::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 8px;
+            width: 11px;
+            height: 11px;
+            background: inherit;
+            border: solid #422719;
+            border-width: 0 0 3px 3px;
+            transform: skewX(-24deg) rotate(-45deg);
+        }
+        .vendor-face, [data-mood] .vendor-rest { display: none; }
+        [data-mood="wink"] .vendor-wink,
+        [data-mood="cheer"] .vendor-cheer,
+        [data-mood="sad"] .vendor-sad,
+        [data-mood="oops"] .vendor-oops { display: inline; }
+        #report-vendor { width: 3rem; height: 2.7rem; flex: none; }
+        #vendor-pose { transform-box: fill-box; transform-origin: center bottom; }
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            #stall-wrapper:not([data-mood]):hover #vendor-pose { transform: translateY(-2px) rotate(-5deg); }
+        }
+
+        /* 產能徽章 */
+        .upgrade-badges {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .u-badge {
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 3px 8px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 0 var(--border-color);
+        }
+
+        /* 即時營業狀態提示牌 */
+        #status-ticker {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #3d2b1f;
+            color: #ffb703;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            z-index: 10;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .time-tools {
+            position: absolute;
+            right: 10px;
+            bottom: 8px;
+            left: 10px;
+            z-index: 16;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .time-tools button { pointer-events: auto; }
+        .time-buttons, .period-strip { display: flex; gap: 5px; }
+        .period-chip {
+            padding: 3px 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            background: var(--panel-bg);
+            font-size: .72rem;
+            font-weight: bold;
+        }
+        .period-chip[aria-current="time"] { background: #ffd166; border-width: 2px; }
+        .period-chip.past { background: #e5ecd7; }
+        [data-stall-stock][data-sold-out] { fill: #b62832; }
+
+        /* 顧客走動層 */
+        #customers-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        .customer-sprite {
+            position: absolute;
+            bottom: 12px;
+            width: 44px;
+            height: 60px;
+            transition: transform 0.1s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .customer-sprite > svg { flex-shrink: 0; }
+
+        .customer-bubble {
+            position: absolute;
+            bottom: calc(100% - 5px);
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1px 5px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        /* 操作與決策面板 */
+        #control-panel {
+            padding: 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+            gap: 12px;
+            background-color: var(--bg-color);
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 4px 0 var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed #d6ccc2;
+            padding-bottom: 6px;
+        }
+
+        .card-title {
+            font-weight: 900;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        /* 數量加減控制組 */
+        .stepper-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f5ebe0;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .stepper-btns {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-step {
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-weight: 900;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 2px 0 var(--border-color);
+            transition: transform 0.05s, background 0.1s;
+        }
+
+        .btn-step:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-step:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .stepper-display {
+            font-weight: 900;
+            font-size: 1.15rem;
+            min-width: 65px;
+            text-align: center;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .info-row span.highlight {
+            color: var(--text-main);
+            font-weight: 900;
+        }
+
+        /* 宣傳與設備按鈕 */
+        .action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-toggle {
+            width: 100%;
+            background: #fff;
+            border: 3px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--border-color);
+            transition: all 0.1s;
+            text-align: left;
+        }
+
+        .btn-toggle:hover:not(:disabled) {
+            background: #fff3d6;
+        }
+
+        .btn-toggle:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .btn-toggle.active {
+            background: #ffd166;
+            border-color: var(--border-color);
+        }
+
+        .btn-toggle.purchased {
+            background: #d8f3dc;
+            border-color: #2d6a4f;
+            color: var(--text-main);
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .btn-toggle:disabled:not(.purchased) {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .toggle-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toggle-name {
+            font-weight: 900;
+            font-size: 0.9rem;
+        }
+
+        .toggle-desc {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        .toggle-price {
+            font-weight: 900;
+            font-size: 0.88rem;
+            background: var(--border-color);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-toggle.purchased .toggle-price {
+            background: #2d6a4f;
+        }
+
+        button:focus-visible, input:focus-visible {
+            outline: 3px solid #1d4ed8;
+            outline-offset: 3px;
+        }
+
+        .plan-summary {
+            margin: 0 14px 14px;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+            gap: 8px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: #fff3d6;
+        }
+
+        .plan-label { display: block; font-size: .78rem; font-weight: bold; }
+        .plan-note { grid-column: 1 / -1; }
+        .plan-note, .shop-note, .round-feedback { font-size: .84rem; line-height: 1.5; }
+        .plan-note, .shop-note { color: var(--text-muted); }
+        .shop-note:empty { display: none; }
+        .stock-assist, .round-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .small-button {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 10px;
+            background: var(--panel-bg);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 900;
+        }
+
+        .small-button:hover:not(:disabled) { background: #ffd166; }
+        .small-button:disabled { opacity: .5; cursor: not-allowed; }
+        .quick-round { font-size: .84rem; font-weight: bold; cursor: pointer; }
+        .quick-round input { margin-right: 4px; accent-color: #2d6a4f; }
+
+        .shop-dialog {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: min(760px, calc(100% - 44px));
+            max-height: min(86dvh, 690px);
+            padding: 14px;
+            overflow: auto;
+            border: 4px solid var(--border-color);
+            border-radius: 14px;
+            color: var(--text-main);
+            background: var(--panel-bg);
+            box-shadow: 0 8px 0 var(--border-color);
+        }
+
+        .shop-dialog::backdrop { background: rgba(25, 18, 12, .75); }
+        .shop-header {
+            position: sticky;
+            top: -14px;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: -14px -14px 8px;
+            padding: 14px 14px 8px;
+            background: var(--panel-bg);
+        }
+        .shop-header h2 { font-size: 1.15rem; }
+        .upgrade-preview {
+            position: sticky;
+            z-index: 2;
+            top: -14px;
+            margin: -14px -14px 8px;
+            padding: 14px 14px 8px;
+            border-bottom: 2px solid #e9d5ba;
+            background: var(--panel-bg);
+        }
+        .upgrade-preview .shop-header {
+            position: static;
+            margin: 0 0 8px;
+            padding: 0;
+        }
+        .shop-stall {
+            display: block;
+            width: 100%;
+            height: min(142px, 23dvh);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: linear-gradient(180deg, #8ecae6 0%, #bde0fe 69%, #e9edc9 69%, #ccd5ae 100%);
+        }
+        .upgrade-preview .shop-note { margin-top: 4px; }
+        .shop-budget { margin: 8px 0; font-size: .88rem; font-weight: 900; }
+        .shop-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .shop-options .btn-toggle { gap: 8px; min-height: 62px; }
+        .shop-options .toggle-info { gap: 3px; }
+        .score-list {
+            list-style: none;
+            display: grid;
+            gap: 7px;
+            margin: 12px 0;
+        }
+        .score-list li {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: #fff;
+        }
+        .score-place { color: #795324; font-weight: 900; }
+        .score-owner { display: grid; min-width: 0; overflow-wrap: anywhere; }
+        .score-money { font-weight: 900; white-space: nowrap; }
+        .score-actions { justify-content: flex-end; }
+        .score-empty, #leaderboard-storage, #end-record-status { margin-block: 6px; }
+        .leaderboard-name {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 8px;
+            font-size: .86rem;
+            font-weight: bold;
+        }
+        .leaderboard-name[hidden] { display: none; }
+        .leaderboard-name input {
+            flex: 1 1 130px;
+            min-width: 0;
+            max-width: 100%;
+            padding: 6px 8px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            user-select: text;
+        }
+        .replay-heading { margin: 8px 0; font-size: 1rem; }
+        .replay-scene {
+            --replay-height: clamp(250px, 47dvh, 480px);
+            --rain-fall: calc(var(--replay-height) + 24px);
+            position: relative;
+            height: var(--replay-height);
+            margin-bottom: 8px;
+            overflow: hidden;
+            border: 3px solid var(--border-color);
+            border-radius: 10px;
+            background: linear-gradient(180deg, #8ecae6 0%, #bde0fe 65%, #e9edc9 65%, #ccd5ae 100%);
+        }
+        #replay-stall {
+            position: absolute;
+            left: 50%;
+            bottom: 12%;
+            width: min(87%, 650px);
+            height: auto;
+            transform: translateX(-50%);
+        }
+        #replay-weather, #replay-customers {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        #replay-customers { z-index: 2; }
+        #replay-weather { z-index: 3; }
+        #replay-customers .customer-sprite {
+            margin-bottom: calc(var(--replay-height) * .19 - 12px);
+            transform: scale(1.35);
+            transform-origin: center bottom;
+        }
+        .replay-scene[data-paused] .raindrop { animation-play-state: paused; }
+        #replay-scene-status {
+            position: absolute;
+            z-index: 4;
+            top: 8px;
+            left: 8px;
+            padding: 3px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--panel-bg);
+            font-size: .8rem;
+            font-weight: 900;
+        }
+        #replay-event { margin-bottom: 8px; }
+        .return-hint { color: #3b6453; font-size: .72rem; font-weight: bold; line-height: 1.4; }
+        .period-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .period-list li {
+            display: grid;
+            gap: 3px;
+            padding: 9px 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: #fff;
+            font-size: .86rem;
+        }
+        .period-list li[aria-current="time"] { background: #fff3d6; }
+        @media (min-width: 760px) {
+            .period-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .weather-estimates {
+            padding: 8px 10px;
+            margin-top: 8px;
+            border: 2px solid #567d91;
+            border-radius: 8px;
+            background: #e1f3fa;
+            font-size: .85rem;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+        .round-feedback { padding: 8px 10px; background: #fff3d6; border-radius: 8px; }
+
+        /* 底部結算與開始營業區 */
+        footer {
+            background: #f5ebe0;
+            border-top: 4px solid var(--border-color);
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cost-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .cost-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        #btn-start-round {
+            background: var(--accent-green);
+            color: #fff;
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 28px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--border-color);
+            transition: transform 0.08s, background 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        #btn-start-round:hover:not(:disabled) {
+            background: #21867a;
+        }
+
+        #btn-start-round:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--border-color);
+        }
+
+        #btn-start-round:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: translateY(4px);
+        }
+
+        /* 彈出視窗 (Modal) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 18, 12, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 100;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-box {
+            background: var(--panel-bg);
+            border: 4px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 10px 0 var(--border-color), 0 20px 30px rgba(0,0,0,0.6);
+            max-height: min(86dvh, 690px);
+            overflow: auto;
+            animation: modalBounce 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalBounce {
+            0% { transform: scale(0.85); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-header {
+            background: var(--accent-orange);
+            color: #fff;
+            padding: 12px 16px;
+            border-bottom: 4px solid var(--border-color);
+            font-size: 1.15rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 1px 1px 0 var(--border-color);
+        }
+
+        .modal-header.event-header { background: var(--accent-red); }
+        .modal-header.report-header { background: #2563eb; }
+        .modal-header.end-header { background: #7209b7; }
+
+        .modal-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .event-icon-large {
+            font-size: 3.5rem;
+            text-align: center;
+            background: #f5ebe0;
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .event-desc {
+            font-size: 1rem;
+            line-height: 1.5;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-choice {
+            background: #fff;
+            border: 3px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--border-color);
+            transition: all 0.1s;
+        }
+
+        .btn-choice:hover:not(:disabled) {
+            background: #ffd166;
+        }
+
+        .btn-choice:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .btn-choice:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .choice-title {
+            font-weight: 900;
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+
+        .choice-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        /* 報表表格樣式 */
+        .report-grid {
+            background: #f5ebe0;
+            border: 3px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: bold;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #cbbba0;
+        }
+
+        .report-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .text-pos { color: #16a34a; }
+        .text-neg { color: #dc2626; }
+
+        .rank-card {
+            background: #fff3b0;
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .rank-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--accent-red);
+            margin-bottom: 4px;
+        }
+
+        .rank-comment {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .btn-primary-modal {
+            background: var(--accent-green);
+            color: #fff;
+            border: 3px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--border-color);
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn-primary-modal:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        /* 桌面遊戲與彈窗共用 3:2 畫框尺寸。 */
+        @media (min-width: 940px) {
+            :root { font-size: clamp(14px, min(1.92dvh, 1.44vw), 19px); }
+            body {
+                padding: 10px 12px 20px;
+                --board-height: min(calc(100dvh - 30px), calc((100vw - 24px) * 2 / 3), 1080px);
+                --board-width: calc(var(--board-height) * 1.5);
+            }
+            #game-container {
+                max-width: var(--board-width);
+                height: max(570px, var(--board-height));
+                display: grid;
+                grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+                grid-template-columns: minmax(0, 1fr);
+            }
+            header, footer { padding: 9px 14px; gap: 8px; }
+            .game-title h1 { font-size: 1.22rem; }
+            .stat-box { gap: 4px; padding: 4px 7px; }
+            .small-button { font-size: .82rem; }
+            #stage-area { height: auto; container-type: size; }
+            #weather-layer { --rain-fall: calc(100cqh + 40px); }
+            #stall-wrapper { bottom: 12%; width: min(64%, 148cqh); }
+            #customers-layer .customer-sprite {
+                margin-bottom: 7cqh;
+                transform-origin: center bottom;
+                transform: scale(1.15);
+            }
+            #control-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px; }
+            .card { padding: 10px; gap: 7px; }
+            .plan-summary {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                margin: 0 12px 12px;
+                padding: 9px 12px;
+                gap: 5px 10px;
+            }
+            .shop-dialog, .modal-box {
+                max-width: calc(var(--board-width) * .86);
+                max-height: calc(var(--board-height) * .86);
+            }
+            .shop-dialog { width: 760px; }
+            #promo-dialog, #upgrade-dialog, #replay-dialog { width: 960px; }
+            .shop-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .shop-stall { height: min(170px, calc(var(--board-height) * .18)); }
+            .modal-box { width: 580px; }
+            .replay-scene { --replay-height: min(480px, calc(var(--board-height) * .49)); }
+            #replay-stall { width: min(87%, 650px, calc(var(--replay-height) * 1.55)); }
+        }
+
+        @media (min-width: 940px) and (max-height: 960px), (940px <= width < 1270px) {
+            header, footer { padding: 6px 10px; gap: 5px; }
+            .game-title h1 { font-size: 1.12rem; }
+            .stats-bar { gap: 5px; }
+            .stat-box { padding: 4px; font-size: .9rem; }
+            .small-button { padding: 5px 7px; }
+        }
+
+        @media (min-width: 940px) and (max-height: 810px), (940px <= width < 1100px) {
+            #control-panel { padding: 9px; gap: 9px; }
+            .card { padding: 7px; gap: 5px; }
+            .card-header { padding-bottom: 4px; }
+            .action-list { gap: 5px; }
+            .action-list .btn-toggle { padding: 5px 7px; }
+            .plan-summary { padding: 6px 10px; margin: 0 9px 8px; }
+            .plan-summary > div { display: flex; align-items: baseline; gap: 6px; }
+            #btn-start-round { padding-block: 8px; }
+        }
+
+        /* 手機版依序顯示場景、操作和結算 */
+        @media (max-width: 600px) {
+            header {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+            .game-title { flex-wrap: wrap; }
+            .header-actions { grid-column: 2; grid-row: 1; justify-content: flex-end; max-width: 125px; }
+            #fullscreen-status, .stats-bar { grid-column: 1 / -1; }
+            .stats-bar {
+                grid-row: 2;
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .stat-box {
+                flex: 1;
+                justify-content: center;
+                padding: 4px 6px;
+                font-size: 0.85rem;
+                gap: 4px;
+            }
+            .stat-value.time { white-space: nowrap; font-size: .79rem; }
+            #stage-area {
+                height: 278px;
+            }
+            #stall-wrapper { width: min(calc(100% - 12px), 334px); bottom: 66px; }
+            .upgrade-badges { top: 6px; left: 8px; }
+            .time-tools { justify-content: flex-end; }
+            .period-strip { display: none; }
+            .customer-sprite { margin-bottom: 44px; }
+            .replay-scene { --replay-height: clamp(235px, 36dvh, 300px); }
+            #replay-stall { width: 94%; }
+            #replay-customers .customer-sprite { transform: none; }
+            #status-ticker {
+                top: auto;
+                bottom: 46px;
+                right: 8px;
+                max-width: calc(100% - 16px);
+            }
+            .round-controls { width: 100%; }
+            #btn-start-round {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- 頂部狀態欄 -->
+    <header>
+        <div class="game-title">
+            <span class="badge-school">石榴國中校慶</span>
+            <h1>🍗 安澤爆汁雞排</h1>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-box" id="stat-money-box">
+                <span class="stat-icon">💰</span>
+                <span>班費：</span>
+                <span class="stat-value money" id="ui-money">$3,000</span>
+            </div>
+            <div class="stat-box" id="stat-pop-box">
+                <span class="stat-icon">🔥</span>
+                <span>人氣：</span>
+                <span class="stat-value pop" id="ui-pop">20 / 100</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-icon">⏰</span>
+                <span class="stat-value time" id="ui-time">09:00 (第1/6回合)</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-icon">🎯</span>
+                <span>目標：</span>
+                <span class="stat-value goal">$3,000</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="small-button" id="btn-titles" type="button" aria-haspopup="dialog">稱號牆</button>
+            <button class="small-button" id="btn-leaderboard" type="button" aria-haspopup="dialog">排行榜</button>
+            <button class="small-button" id="btn-fullscreen" type="button">全螢幕</button>
+        </div>
+        <output id="fullscreen-status" role="status"></output>
+    </header>
+
+    <!-- 可愛日系像素 SVG 攤位場景 -->
+    <div id="stage-area">
+        <div id="forecast-sky" aria-hidden="true">
+            <span class="forecast-cloud"></span><span class="forecast-cloud"></span>
+            <span class="forecast-cloud"></span><span class="forecast-cloud"></span>
+            <span class="forecast-cloud"></span><span class="forecast-cloud"></span>
+        </div>
+        <!-- 天氣特效層 -->
+        <div id="weather-layer"></div>
+
+        <!-- 產能顯示 -->
+        <div class="upgrade-badges" id="upgrade-badges">
+            <div class="u-badge">🍳 產能上限：<span id="ui-capacity-badge">60</span> 份/時</div>
+                <div class="u-badge" id="pop-level"></div>
+        </div>
+
+        <!-- 營業狀態提示 -->
+        <div id="status-ticker">📢 準備階段：請設定本時段進貨與售價</div>
+
+        <!-- 攤位插畫 (SVG) -->
+        <div id="stall-wrapper">
+            <svg id="stall-scene" viewBox="-55 -9 370 194" width="100%" height="100%" role="img" aria-labelledby="stall-name" aria-describedby="stall-equipment">
+                <title id="stall-name">安澤爆汁雞排的攤位</title>
+                <desc id="stall-equipment">攤位有單槽油炸鍋、展示櫃和紅白棚頂。</desc>
+                <g id="stall-art">
+                    <!-- 陰影 -->
+                    <ellipse class="stall-shadow" cx="130" cy="166" rx="115" ry="8" fill="rgba(0,0,0,0.2)"/>
+
+                    <!-- 防雨棚延伸到攤位兩側，主棚頂仍在上方 -->
+                    <g data-stall-upgrade="canopy" hidden stroke="#31444a" stroke-width="2.5" stroke-linejoin="round">
+                        <ellipse cx="130" cy="172" rx="167" ry="8" fill="#324e4a" opacity=".17" stroke="none"/>
+                        <path d="M-30 64V164M290 64V164" stroke-width="4"/>
+                        <path d="M-34 63H-2V154H-30ZM262 63H294L290 154H262Z" fill="#c5e5e7" fill-opacity=".58"/>
+                        <path d="M-41 66L-20 39H280L301 66Z" fill="#78bfc0"/>
+                        <path d="M-41 66H301V75H-41Z" fill="#3f858a"/>
+                        <path d="M-20 39L-36 66M280 39L296 66" stroke="#c9ecea" stroke-width="3"/>
+                    </g>
+                    <!-- 攤位木柱 -->
+                    <rect x="30" y="55" width="10" height="110" fill="#7f4f24" stroke="#3d2b1f" stroke-width="3"/>
+                    <rect x="220" y="55" width="10" height="110" fill="#7f4f24" stroke="#3d2b1f" stroke-width="3"/>
+
+                    <!-- 攤位內部背景 -->
+                    <rect x="38" y="60" width="184" height="55" fill="#faedcd"/>
+
+                    <!-- 可愛像素店員 (安澤) -->
+                    <g id="shopkeeper" transform="translate(112, 65)">
+                      <g id="vendor-pose">
+                        <!-- 身體 -->
+                        <rect x="6" y="24" width="24" height="22" rx="4" fill="#ff7b00" stroke="#3d2b1f" stroke-width="2.5"/>
+                        <!-- 圍裙 -->
+                        <rect x="9" y="28" width="18" height="18" fill="#fff" stroke="#3d2b1f" stroke-width="2"/>
+                        <!-- 頭 -->
+                        <rect x="4" y="2" width="28" height="24" rx="6" fill="#ffcdb2" stroke="#3d2b1f" stroke-width="2.5"/>
+                        <!-- 頭巾 -->
+                        <rect x="3" y="3" width="30" height="6" fill="#e63946" stroke="#3d2b1f" stroke-width="2"/>
+                        <!-- 眼睛 -->
+                        <g class="vendor-rest">
+                        <circle cx="11.5" cy="15.5" r="1.8" fill="#3d2b1f"/>
+                        <circle cx="24.5" cy="15.5" r="1.8" fill="#3d2b1f"/>
+                        <!-- 微笑 -->
+                        <path d="M15.5 21Q18 24 20.5 21" stroke="#3d2b1f" stroke-width="2" fill="none"/>
+                        </g>
+                        <g stroke="#3d2b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                            <g class="vendor-face vendor-wink">
+                                <circle cx="11.5" cy="15.5" r="1.8" fill="#3d2b1f" stroke="none"/>
+                                <path d="M26.5 14l-4 1.5 4 1.5M16 21.5q2 2 4.5-1"/>
+                                <path d="M-4 4v10M-9 9h10" stroke="#e88a00" stroke-width="3"/>
+                            </g>
+                            <g class="vendor-face vendor-cheer">
+                                <path d="M9.5 16.5l2-2.5 2 2.5m9 0 2-2.5 2 2.5"/>
+                                <path d="M15 20.5h6q-3 7-6 0Z" fill="#ef5760" stroke-width="1.4"/>
+                                <path d="M7 34L-2 23" stroke-width="8"/>
+                                <path d="M7 34L-2 23" stroke="#ff7b00" stroke-width="4"/>
+                                <circle cx="-3" cy="21" r="4" fill="#ffcdb2"/>
+                            </g>
+                            <g class="vendor-face vendor-sad">
+                                <path d="M9 16.5l4.5-2m9 0 4.5 2M15.5 23q2.5-4 5 0"/>
+                                <path d="M8 18q-4 6 0 6t0-6Z" fill="#79d9ff" stroke="#326d91" stroke-width="1"/>
+                            </g>
+                            <g class="vendor-face vendor-oops">
+                                <path d="M11.5 14v3m13-3v3" stroke-width="2.5"/>
+                                <circle cx="18" cy="21" r="2" fill="#71392d"/>
+                                <path d="M2 10q-9 10 0 10 7 0 0-10Z" fill="#78d9ff" stroke-width="1.5"/>
+                            </g>
+                        </g>
+                        <!-- 圓框眼鏡隨頭部一起動，透明鏡片保留眼神。 -->
+                        <g class="vendor-glasses" fill="none" stroke="#241e25" stroke-width="1.65" stroke-linecap="round">
+                            <path d="M4 14.5l2.5 1M16.5 15.5q1.5-1.5 3 0M29.5 15.5l2.5-1"/>
+                            <circle cx="11.5" cy="15.5" r="5"/>
+                            <circle cx="24.5" cy="15.5" r="5"/>
+                        </g>
+                      </g>
+                    </g>
+
+                    <!-- 油炸鍋設備 -->
+                    <g data-stall-base="fryer" transform="translate(52, 85)">
+                        <rect x="0" y="8" width="42" height="22" rx="3" fill="#adb5bd" stroke="#3d2b1f" stroke-width="2.5"/>
+                        <rect x="4" y="4" width="34" height="6" fill="#ffb703" stroke="#3d2b1f" stroke-width="2"/>
+                        <!-- 炸雞排 -->
+                        <ellipse cx="14" cy="4" rx="6" ry="3" fill="#d97706" stroke="#3d2b1f" stroke-width="1.5"/>
+                        <ellipse cx="28" cy="4" rx="6" ry="3" fill="#d97706" stroke="#3d2b1f" stroke-width="1.5"/>
+                        <g class="fryer-steam" aria-hidden="true">
+                            <path d="M12 -1c5-4-4-6 0-11"/>
+                            <path d="M21 -2c-4-3 4-6 0-10"/>
+                            <path d="M30 -1c4-4-4-5 0-9"/>
+                        </g>
+                    </g>
+
+                    <g data-stall-upgrade="fryer" hidden transform="translate(43, 76)" stroke="#3d2b1f" stroke-width="2.2">
+                        <rect x="1" y="15" width="65" height="24" rx="2" fill="#9ba9ae"/>
+                        <rect x="1" y="8" width="65" height="12" rx="2" fill="#dae2e5"/>
+                        <rect x="5" y="10" width="25" height="10" fill="#80501d"/>
+                        <rect x="36" y="10" width="25" height="10" fill="#80501d"/>
+                        <path d="M10 14H25M41 14H56M18 8V2H26M49 8V2H57" fill="none" stroke="#e6ae47" stroke-width="3"/>
+                        <path d="M8 25H59" stroke="#ecf2f2"/>
+                        <circle cx="19" cy="31" r="3" fill="#d6533f"/>
+                        <circle cx="49" cy="31" r="3" fill="#5bb47a"/>
+                        <g class="fryer-steam" aria-hidden="true">
+                            <path d="M11 8c5-4-4-7 0-12"/>
+                            <path d="M26 7c-4-4 4-6 0-10"/>
+                            <path d="M42 8c4-4-4-7 0-12"/>
+                            <path d="M56 7c-4-4 4-5 0-9" style="animation-delay:-1s"/>
+                        </g>
+                    </g>
+
+                    <!-- 雞排保溫展示櫃 -->
+                    <g transform="translate(162, 80)">
+                        <rect x="0" y="0" width="46" height="30" rx="3" fill="#e0fbfc" stroke="#3d2b1f" stroke-width="2.5"/>
+                        <line x1="0" y1="15" x2="46" y2="15" stroke="#3d2b1f" stroke-width="2"/>
+                        <!-- 雞排堆 -->
+                        <ellipse cx="14" cy="11" rx="7" ry="3.5" fill="#e07a5f" stroke="#3d2b1f" stroke-width="1.5"/>
+                        <ellipse cx="31" cy="11" rx="7" ry="3.5" fill="#e07a5f" stroke="#3d2b1f" stroke-width="1.5"/>
+                        <ellipse cx="14" cy="26" rx="7" ry="3.5" fill="#e07a5f" stroke="#3d2b1f" stroke-width="1.5"/>
+                        <ellipse cx="31" cy="26" rx="7" ry="3.5" fill="#e07a5f" stroke="#3d2b1f" stroke-width="1.5"/>
+                    </g>
+
+                    <g data-stall-upgrade="spice" hidden stroke="#3d2b1f" stroke-width="1.5">
+                        <rect x="209" y="75" width="24" height="12" rx="2" fill="#fff2c8"/>
+                        <text x="221" y="84" text-anchor="middle" font-size="8" font-weight="900" fill="#9b3830" stroke="none">秘製</text>
+                        <rect x="210" y="92" width="10" height="17" rx="2" fill="#ca8046"/>
+                        <rect x="211" y="89" width="8" height="5" fill="#583a32"/>
+                        <rect x="223" y="95" width="9" height="14" rx="2" fill="#eac881"/>
+                        <rect x="224" y="92" width="7" height="5" fill="#945b43"/>
+                    </g>
+
+                    <!-- 攤位木頭櫃台 -->
+                    <rect x="22" y="110" width="216" height="55" rx="4" fill="#d4a373" stroke="#3d2b1f" stroke-width="3"/>
+                    <rect x="22" y="110" width="216" height="10" fill="#faedcd" stroke="#3d2b1f" stroke-width="2.5"/>
+
+                    <!-- 櫃台前海報 -->
+                    <rect x="42" y="126" width="54" height="32" rx="3" fill="#fff" stroke="#3d2b1f" stroke-width="2"/>
+                    <text x="69" y="139" font-size="9" font-weight="900" text-anchor="middle" fill="#e63946">現炸爆汁</text>
+                    <text x="69" y="152" font-size="11" font-weight="900" text-anchor="middle" fill="#3d2b1f" id="svg-price-tag" data-stall-price>$65</text>
+
+                    <!-- 庫存即時顯示牌 -->
+                    <rect x="164" y="126" width="54" height="32" rx="3" fill="#fff3b0" stroke="#3d2b1f" stroke-width="2"/>
+                    <text x="191" y="139" font-size="9" font-weight="900" text-anchor="middle" fill="#3d2b1f" id="svg-stock-label" data-stall-stock-label>備貨數量</text>
+                    <text x="191" y="152" font-size="11" font-weight="900" text-anchor="middle" fill="#2a9d8f" id="svg-stock-tag" data-stall-stock>0 份</text>
+
+                    <!-- 桌面周邊的獨立配備 -->
+                    <g data-stall-upgrade="prep" hidden stroke="#3d2b1f" stroke-width="2.3" stroke-linejoin="round">
+                        <path d="M-36 116V154M13 116V154M-36 142H13" fill="none" stroke="#705543" stroke-width="4"/>
+                        <rect x="-44" y="106" width="65" height="12" rx="2" fill="#9ba9ae"/>
+                        <rect x="-38" y="98" width="30" height="10" rx="2" fill="#f5cf8c"/>
+                        <path d="M-30 102H-18M-17 101L-13 105" stroke="#774c39"/>
+                        <rect x="-4" y="91" width="23" height="17" rx="2" fill="#e4eaeb"/>
+                        <text x="7" y="103" text-anchor="middle" font-size="9" font-weight="900" fill="#324b50" stroke="none">備料</text>
+                    </g>
+
+                    <g data-stall-upgrade="supplies" hidden stroke="#513c32" stroke-width="1.8">
+                        <rect x="-44" y="146" width="42" height="25" rx="2" fill="#c48b52"/>
+                        <path d="M-44 153H-2M-44 166H-2M-41 146V171M-5 146V171" fill="none" stroke="#805834"/>
+                        <rect x="-37" y="150" width="28" height="15" fill="#ffedc0"/>
+                        <text x="-23" y="161" text-anchor="middle" font-size="9" font-weight="900" fill="#624331" stroke="none">團購</text>
+                    </g>
+
+                    <g data-stall-upgrade="queue" hidden stroke="#3d2b1f" stroke-width="2" stroke-linejoin="round">
+                        <path d="M9 174L14 146H34L40 174" fill="#835a45"/>
+                        <path d="M6 170L11 143H36L31 170Z" fill="#ffd166"/>
+                        <text x="21" y="155" text-anchor="middle" font-size="8" font-weight="900" fill="#3d2b1f" stroke="none">排隊</text>
+                        <path d="M15 162H26L23 159M26 162L23 165" fill="none"/>
+                    </g>
+
+                    <g data-stall-upgrade="print" hidden stroke="#55437b" stroke-width="1.5">
+                        <path d="M101 141V128H117L122 133V143Z" fill="#f3eaff"/>
+                        <path d="M108 142V131H123L129 136V144Z" fill="#fff"/>
+                        <rect x="100" y="142" width="31" height="13" rx="2" fill="#795d9d"/>
+                        <text x="115" y="152" text-anchor="middle" font-size="8" font-weight="900" fill="#fff" stroke="none">傳單</text>
+                    </g>
+
+                    <g data-stall-upgrade="stamp" hidden stroke="#7c4038" stroke-width="1.5">
+                        <rect x="135" y="139" width="24" height="16" rx="2" fill="#fbddcc"/>
+                        <path d="M145 139V133H141V129H150V133H147V139" fill="#a6433a"/>
+                        <text x="147" y="151" text-anchor="middle" font-size="8" font-weight="900" fill="#86332b" stroke="none">集點</text>
+                    </g>
+
+                    <g data-stall-upgrade="service" hidden stroke="#3d2b1f" stroke-width="2.2" stroke-linejoin="round">
+                        <rect x="238" y="87" width="65" height="70" rx="3" fill="#b89060"/>
+                        <rect x="244" y="102" width="53" height="36" rx="2" fill="#486965"/>
+                        <path d="M249 135L251 115H267L269 135ZM273 135L275 119H289L291 135Z" fill="#f6d8a0"/>
+                        <path d="M255 118V112Q259 109 263 112V118M278 121V117Q282 114 286 117V121" fill="none" stroke="#8b6744" stroke-width="1.5"/>
+                        <rect x="234" y="137" width="73" height="8" rx="2" fill="#f6deaf"/>
+                        <rect x="235" y="85" width="71" height="16" rx="2" fill="#d9edc3"/>
+                        <text x="270" y="97" text-anchor="middle" font-size="9" font-weight="900" fill="#264d42" stroke="none">午餐快取</text>
+                    </g>
+
+                    <!-- 遮雨棚 (紅白條紋) -->
+                    <path d="M 15 58 L 28 30 L 232 30 L 245 58 Z" fill="#e63946" stroke="#3d2b1f" stroke-width="3"/>
+                    <path d="M 55 58 L 62 30 L 92 30 L 90 58 Z" fill="#fff" stroke="#3d2b1f" stroke-width="2"/>
+                    <path d="M 120 58 L 122 30 L 138 30 L 140 58 Z" fill="#fff" stroke="#3d2b1f" stroke-width="2"/>
+                    <path d="M 170 58 L 168 30 L 198 30 L 205 58 Z" fill="#fff" stroke="#3d2b1f" stroke-width="2"/>
+
+                    <!-- 招牌木板 -->
+                    <g data-stall-base="sign">
+                        <rect x="45" y="6" width="170" height="28" rx="6" fill="#ffb703" stroke="#3d2b1f" stroke-width="3"/>
+                        <text x="130" y="25" font-size="14" font-weight="900" text-anchor="middle" fill="#3d2b1f">🍗 安澤爆汁雞排 🍗</text>
+                    </g>
+                    <g data-stall-upgrade="sign" hidden>
+                        <rect x="32" y="1" width="196" height="36" rx="6" fill="#752f28" stroke="#3d2b1f" stroke-width="3"/>
+                        <rect x="40" y="7" width="180" height="24" rx="3" fill="#b24733"/>
+                        <path d="M39 5H221M39 33H221" stroke="#ffe69a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 9"/>
+                        <text x="130" y="25" font-size="15" font-weight="900" text-anchor="middle" fill="#fff0bf">安澤爆汁雞排</text>
+                    </g>
+                </g>
+            </svg>
+            <button id="greet-vendor" type="button" aria-label="跟攤主安澤打招呼" title="跟安澤打招呼"></button>
+            <span id="vendor-line" role="status" aria-live="polite"></span>
+        </div>
+
+        <!-- 顧客動畫圖層 -->
+        <div id="customers-layer"></div>
+        <div class="time-tools">
+            <div class="period-strip" id="period-strip" aria-label="目前營業時段"></div>
+            <div class="time-buttons">
+                <button class="small-button" id="btn-challenge" type="button" aria-haspopup="dialog">教師挑戰碼</button>
+                <button class="small-button" id="btn-schedule" type="button" aria-haspopup="dialog">校慶時段表</button>
+                <button class="small-button" id="btn-weather" type="button" aria-haspopup="dialog">天氣預報 <span id="rain-chance"></span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 決策控制面板 -->
+    <div id="control-panel">
+        <!-- 卡片 1：進貨與庫存管理 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🥩 進貨數量 (備料)</div>
+                <div class="card-sub" id="ui-unit-cost">成本 $35 / 份</div>
+            </div>
+            <div class="stepper-group">
+                <div class="stepper-btns">
+                    <button class="btn-step" onclick="adjustStock(-10)">-10</button>
+                    <button class="btn-step" onclick="adjustStock(-1)">-1</button>
+                </div>
+                <div class="stepper-display" id="ui-stock-input">20 份</div>
+                <div class="stepper-btns">
+                    <button class="btn-step" onclick="adjustStock(1)">+1</button>
+                    <button class="btn-step" onclick="adjustStock(10)">+10</button>
+                </div>
+            </div>
+            <div class="info-row">
+                <span>進貨總成本：<span class="highlight" id="ui-stock-cost">$700</span></span>
+                <span>產能上限：<span class="highlight" id="ui-max-cap">60 份</span></span>
+            </div>
+            <div class="stock-assist">
+                <button class="small-button" id="btn-fill-stock" type="button">依預估備貨</button>
+                <button class="small-button" id="btn-clear-stock" type="button">清空</button>
+            </div>
+            <p class="shop-note">剩下的熟食會在本回合結束時報廢。</p>
+        </div>
+
+        <!-- 卡片 2：雞排定價策略 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🏷️ 雞排售價設定</div>
+                <div class="card-sub">建議售價 $65</div>
+            </div>
+            <div class="stepper-group">
+                <div class="stepper-btns">
+                    <button class="btn-step" onclick="adjustPrice(-5)">-$5</button>
+                    <button class="btn-step" onclick="adjustPrice(-1)">-$1</button>
+                </div>
+                <div class="stepper-display" id="ui-price-input">$65</div>
+                <div class="stepper-btns">
+                    <button class="btn-step" onclick="adjustPrice(1)">+$1</button>
+                    <button class="btn-step" onclick="adjustPrice(5)">+$5</button>
+                </div>
+            </div>
+            <div class="info-row">
+                <span>單份毛利：<span class="highlight text-pos" id="ui-unit-profit">$30</span></span>
+                <span>價格接受度：<span class="highlight" id="ui-price-eval">適中 (推薦)</span></span>
+            </div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: bold;">
+                💡 試試不同售價，看看同學的反應！
+            </div>
+        </div>
+
+        <!-- 卡片 3：宣傳與設備升級 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📣 宣傳與攤位升級</div>
+                <div class="card-sub">每回合最多一種宣傳</div>
+            </div>
+            <div class="action-list">
+                <button class="btn-toggle" id="btn-promo" type="button" aria-haspopup="dialog">
+                    <span class="toggle-info">
+                        <span class="toggle-name">📣 選擇本回合宣傳</span>
+                        <span class="toggle-desc" id="ui-promo-name">未選擇</span>
+                    </span>
+                    <span class="toggle-price" id="ui-promo-price">$0</span>
+                </button>
+                <button class="btn-toggle" id="btn-upgrades" type="button" aria-haspopup="dialog">
+                    <span class="toggle-info">
+                        <span class="toggle-name">🛠️ 攤位升級商店</span>
+                        <span class="toggle-desc">購買後持續生效至收攤</span>
+                    </span>
+                    <span class="toggle-price" id="ui-upgrade-count">0 / 10</span>
+                </button>
+                <p class="shop-note" id="ui-shop-message" role="status"></p>
+            </div>
+        </div>
+    </div>
+
+    <section class="plan-summary" aria-label="本回合營業預估">
+        <div><span class="plan-label">預估客流</span><strong id="ui-forecast">—</strong></div>
+        <div><span class="plan-label">預估營運淨利</span><strong id="ui-forecast-net">—</strong></div>
+        <div><span class="plan-label">回本需售出</span><strong id="ui-break-even">—</strong></div>
+        <div><span class="plan-label">累計淨利／基本目標</span><strong id="ui-profit-goal">—</strong></div>
+        <p class="plan-note" id="ui-forecast-note">預估未計入突發事件及已購買的升級費。</p>
+    </section>
+
+    <!-- 底部預估與開始營業按鈕 -->
+    <footer>
+        <div class="cost-summary">
+            <div class="cost-item">🧾 本回合預估支出：<span id="ui-total-expense" class="text-neg">$700</span></div>
+            <div class="cost-item">💵 營業前剩餘資金：<span id="ui-remain-money" class="text-pos">$2,300</span></div>
+        </div>
+        <div class="round-controls">
+            <label class="quick-round"><input type="checkbox" id="quick-round">快速結算</label>
+            <button id="btn-start-round" onclick="startRound()">🔔 開始營業 (09:00)</button>
+        </div>
+    </footer>
+</div>
+
+<dialog class="shop-dialog" id="challenge-dialog" aria-labelledby="challenge-title">
+    <div class="shop-header">
+        <h2 id="challenge-title">🏫 教師挑戰碼</h2>
+        <form method="dialog"><button class="small-button">返回</button></form>
+    </div>
+    <p class="shop-note">全班輸入同一組數字，例如 2026。六回合的天氣、事件與客流波動會相同，定價和人氣仍會影響來客數。成績只存於本機。</p>
+    <form id="challenge-form">
+        <label for="challenge-code">挑戰碼（1～8 位數字）</label>
+        <input id="challenge-code" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" required autocomplete="off" placeholder="例如 2026">
+        <div class="score-actions">
+            <button class="small-button" type="submit">套用挑戰碼</button>
+            <button class="small-button" id="btn-random" type="button">改回隨機模式</button>
+        </div>
+    </form>
+    <p class="shop-note">第一回合開始營業後鎖定。重新挑戰會沿用挑戰碼，可在開店前更換。</p>
+</dialog>
+
+<dialog class="shop-dialog" id="title-wall" aria-labelledby="title-heading">
+    <div class="shop-header">
+        <h2 id="title-heading">🏅 經營風格稱號牆</h2>
+        <form method="dialog"><button class="small-button" autofocus>返回</button></form>
+    </div>
+    <p id="title-count"></p>
+    <progress id="title-progress" aria-label="稱號收集進度"></progress>
+    <p class="shop-note">點一下神祕稱號看線索，再點一下看解鎖條件，第三下收合。每局可解鎖多個稱號，集滿就能獲得全制霸獎盃！</p>
+    <div id="title-grid"></div>
+    <p class="shop-note" id="title-storage"></p>
+</dialog>
+
+<dialog class="shop-dialog" id="leaderboard-dialog" aria-labelledby="leaderboard-title">
+    <div class="shop-header">
+        <h2 id="leaderboard-title">🏅 本機排行榜</h2>
+        <form method="dialog"><button class="small-button" autofocus>返回</button></form>
+    </div>
+    <p class="shop-note">依淨利排名，淨利相同以報廢較少者優先。</p>
+    <p class="shop-note" id="leaderboard-storage" role="status"></p>
+    <div class="score-actions">
+        <button class="small-button" id="btn-replay-latest" type="button">重播最近一局</button>
+        <button class="small-button" id="btn-clear-records" type="button" aria-haspopup="dialog">清除所有紀錄</button>
+    </div>
+    <p class="score-empty" id="leaderboard-empty">完成一局後，成績會出現在這裡。</p>
+    <ol class="score-list" id="leaderboard-rows"></ol>
+</dialog>
+
+<dialog class="shop-dialog" id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
+    <h2 id="clear-title">清除所有紀錄？</h2>
+    <p id="clear-description" class="shop-note">將永久刪除此瀏覽器中所有隊伍的排行榜成績、隊名、最近一局與重播，並清空稱號牆及全制霸進度。此操作無法復原，不影響進行中的遊戲。</p>
+    <div class="score-actions">
+        <button type="button" class="small-button" id="cancel-clear" autofocus>取消</button>
+        <button type="button" class="small-button" id="confirm-clear">確認清除</button>
+    </div>
+</dialog>
+
+<dialog class="shop-dialog" id="replay-dialog" aria-labelledby="replay-title">
+    <div class="shop-header">
+        <h2 id="replay-title">▶ 攤位重播</h2>
+        <form method="dialog"><button class="small-button" autofocus>結束重播</button></form>
+    </div>
+    <p class="shop-note" id="replay-summary"></p>
+    <h3 class="replay-heading" id="replay-step" aria-live="polite"></h3>
+    <div class="replay-scene" id="replay-scene">
+        <svg id="replay-stall" viewBox="-55 -9 370 194" role="img" aria-label="重播當時的雞排攤位"></svg>
+        <div id="replay-customers" aria-hidden="true"></div>
+        <div id="replay-weather" aria-hidden="true"></div>
+        <p id="replay-scene-status"></p>
+    </div>
+    <p class="round-feedback" id="replay-event" hidden></p>
+    <div class="score-actions">
+        <button class="small-button" id="replay-prev" type="button">上一回合</button>
+        <button class="small-button" id="replay-play" type="button">播放</button>
+        <button class="small-button" id="replay-next" type="button">下一回合</button>
+    </div>
+</dialog>
+
+<dialog class="shop-dialog" id="schedule-dialog" aria-labelledby="schedule-title">
+    <div class="shop-header">
+        <h2 id="schedule-title">📅 校慶時段表</h2>
+        <form method="dialog"><button class="small-button" autofocus>返回攤位</button></form>
+    </div>
+    <p class="shop-note">每個時段營業一小時，15:00 收攤。表演與午餐尖峰會影響人潮。</p>
+    <ol class="period-list" id="schedule-list"></ol>
+</dialog>
+
+<dialog class="shop-dialog" id="weather-dialog" aria-labelledby="weather-title">
+    <div class="shop-header">
+        <h2 id="weather-title">🌦️ 天氣預報</h2>
+        <form method="dialog"><button class="small-button" autofocus>返回攤位</button></form>
+    </div>
+    <p class="shop-note">準備時，雲越多、天色越暗，降雨機率就越高。開店時揭曉實際天氣。下雨會減少客流，防雨棚可將雨天的客流跌幅減半。</p>
+    <p class="weather-estimates" id="weather-estimates"></p>
+    <ol class="period-list" id="weather-list"></ol>
+</dialog>
+
+<dialog class="shop-dialog" id="promo-dialog" aria-labelledby="promo-title">
+    <div class="shop-header">
+        <h2 id="promo-title">📣 本回合宣傳</h2>
+        <form method="dialog"><button class="small-button" autofocus>返回備貨</button></form>
+    </div>
+    <p class="shop-note">每回合最多選一種。開店時才扣款，選擇可在開店前更改。</p>
+    <p class="shop-budget" id="promo-budget"></p>
+    <div class="shop-options" id="promo-options"></div>
+    <button class="small-button" id="cancel-promo" type="button">取消本回合宣傳</button>
+</dialog>
+
+<dialog class="shop-dialog" id="upgrade-dialog" aria-labelledby="upgrade-title">
+    <div class="upgrade-preview">
+        <div class="shop-header">
+            <h2 id="upgrade-title">🛠️ 攤位升級商店</h2>
+            <form method="dialog"><button class="small-button" autofocus>返回備貨</button></form>
+        </div>
+        <svg class="shop-stall" viewBox="-55 -9 370 194" aria-hidden="true">
+            <use href="#stall-art"></use>
+        </svg>
+        <p class="shop-note" id="upgrade-message" role="status"></p>
+    </div>
+    <p class="shop-note">升級立即付款。可用額度已預留進貨和宣傳費，效果維持到收攤。</p>
+    <p class="shop-budget" id="upgrade-budget"></p>
+    <div class="shop-options" id="upgrade-options"></div>
+</dialog>
+
+<!-- 隨機事件彈出視窗 -->
+<div class="modal-overlay" id="modal-event" role="dialog" aria-modal="true" aria-labelledby="event-title">
+    <div class="modal-box">
+        <div class="modal-header event-header">
+            <span>⚡ 校慶突發事件！</span>
+        </div>
+        <div class="modal-body">
+            <div class="event-icon-large" id="event-icon">🏫</div>
+            <h3 id="event-title" style="font-size: 1.2rem; font-weight: 900; text-align: center;">事件標題</h3>
+            <p class="event-desc" id="event-desc">事件說明內容...</p>
+            <div class="choice-list" id="event-choices"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 回合營業結果報表視窗 -->
+<div class="modal-overlay" id="modal-report" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div class="modal-box">
+        <div class="modal-header report-header">
+            <svg id="report-vendor" viewBox="102 64 46 40" role="img"></svg>
+            <span id="report-title">📊 09:00 - 10:00 營業結算報表</span>
+        </div>
+        <div class="modal-body">
+            <section class="pop-receipt" aria-label="人氣成長">
+                <strong id="rep-pop-change"><span id="pop-result"></span><span id="pop-stage"></span></strong>
+                <div class="pop-track"><div id="pop-fill"></div></div>
+                <p id="pop-details"></p>
+            </section>
+            <div id="report-event-summary" style="background:#fff3b0; border:2px solid #4a3525; border-radius:8px; padding:8px 10px; font-size:0.85rem; font-weight:bold; display:none;"></div>
+            <p class="round-feedback" id="report-plan-summary"></p>
+            
+            <div class="report-grid">
+                <div class="report-row">
+                    <span>👥 來店顧客數</span>
+                    <span id="rep-customers">0 人</span>
+                </div>
+                <div class="report-row">
+                    <span>🍗 實際售出雞排</span>
+                    <span id="rep-sold">0 份</span>
+                </div>
+                <div class="report-row">
+                    <span>🗑️ 報廢浪費雞排</span>
+                    <span id="rep-wasted" class="text-neg">0 份</span>
+                </div>
+                <div class="report-row">
+                    <span>💰 本回合營業額</span>
+                    <span id="rep-revenue" class="text-pos">+$0</span>
+                </div>
+                <div class="report-row">
+                    <span>🥩 進貨成本</span>
+                    <span id="rep-stock-cost" class="text-neg">$0</span>
+                </div>
+                <div class="report-row">
+                    <span>📣 宣傳費</span>
+                    <span id="rep-promo-cost" class="text-neg">$0</span>
+                </div>
+                <div class="report-row">
+                    <span>⚡ 事件額外支出</span>
+                    <span id="rep-extra-cost" class="text-neg">$0</span>
+                </div>
+                <div class="report-row">
+                    <span>📈 本回合營運淨利</span>
+                    <span id="rep-net">$0</span>
+                </div>
+                <div class="report-row">
+                    <span>🛠️ 本回合升級費</span>
+                    <span id="rep-upgrade-cost" class="text-neg">$0</span>
+                </div>
+                <div class="report-row">
+                    <span>💵 扣除升級後的班費變化</span>
+                    <span id="rep-cash-change">$0</span>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-weight:900; font-size:0.95rem; padding: 0 4px;">
+                <span>💰 目前總班費：<span id="rep-total-money">$3,000</span></span>
+            </div>
+
+            <button class="btn-primary-modal" id="btn-next-round" onclick="closeReportAndNext()">
+                進入下一時段 ➡️
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 遊戲結束總結視窗 -->
+<div class="modal-overlay" id="modal-gameover" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="modal-box">
+        <div class="modal-header end-header">
+            <span id="end-title">🏆 石榴國中校慶園遊會 - 最終結算</span>
+        </div>
+        <div class="modal-body">
+            <div class="rank-card">
+                <div class="rank-title" id="end-rank-title">S級 傳說級雞排大亨</div>
+                <div class="rank-comment" id="end-rank-comment">太神啦！全校師生都為安澤爆汁雞排瘋狂！</div>
+                <div id="end-style"></div>
+                <p id="end-pop"></p>
+                <p id="new-titles" role="status"></p>
+                <button class="small-button" id="btn-end-titles" type="button" aria-haspopup="dialog">稱號牆</button>
+                <p class="shop-note" id="end-rank-thresholds"></p>
+            </div>
+
+            <div class="report-grid">
+                <div class="report-row">
+                    <span>💰 總營業額</span>
+                    <span id="end-revenue" class="text-pos">$0</span>
+                </div>
+                <div class="report-row">
+                    <span>💸 總營運成本 (含設備)</span>
+                    <span id="end-cost" class="text-neg">$0</span>
+                </div>
+                <div class="report-row">
+                    <span>👥 累計來店人次</span>
+                    <span id="end-customers">0 人</span>
+                </div>
+                <div class="report-row">
+                    <span>🗑️ 累計浪費食材</span>
+                    <span id="end-wasted">0 份</span>
+                </div>
+                <div class="report-row">
+                    <span>🏆 最終淨利</span>
+                    <span id="end-net-profit">$0</span>
+                </div>
+            </div>
+
+            <form class="leaderboard-name" id="leaderboard-name-form">
+                <label for="leaderboard-name">隊名</label>
+                <input id="leaderboard-name" type="text" maxlength="18" placeholder="未命名隊伍" autocomplete="off">
+                <button class="small-button" type="submit">儲存隊名</button>
+            </form>
+            <p class="shop-note" id="end-record-status" role="status"></p>
+            <div class="score-actions">
+                <button class="small-button" id="btn-end-leaderboard" type="button" aria-haspopup="dialog">排行榜</button>
+                <button class="small-button" id="btn-end-replay" type="button" aria-haspopup="dialog">重播這局</button>
+            </div>
+            <button class="btn-primary-modal" onclick="resetGame()">
+                🔄 重新挑戰校慶擺攤
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * 石榴雞排大亨 - 安澤爆汁雞排
+     * 核心遊戲狀態與邏輯引擎
+     */
+    const INITIAL_MONEY = 3000;
+    const INITIAL_POPULARITY = 20;
+    const POP_LEVELS = ['🌱 初試身手', '🌱 校慶新攤', '😊 小有名氣', '🔥 人氣攤位', '⭐ 校園名店', '👑 傳說雞排'];
+    const popularityLevel = points => POP_LEVELS[Math.floor(points / 20)];
+    const UNIT_COST = 35;
+    const BASE_CAPACITY = 60;
+    const PERIODS = [
+        { name: '校慶開幕', detail: '早場人潮較少，適合先試定價。', traffic: 0.85, rainChance: 0.15 },
+        { name: '園遊會熱絡', detail: '同學開始逛攤，客流比開幕穩定。', traffic: 1, rainChance: 0.20 },
+        { name: '午餐尖峰開始', detail: '午餐快閃導客與快取窗口開始生效。', traffic: 1.25, rainChance: 0.25 },
+        { name: '熱舞社表演', detail: '表演會帶來額外客流。下雨時改到室內。', traffic: 1.35, rainChance: 0.35, event: 'dance_club' },
+        { name: '午餐人潮回落', detail: '人潮回落，可重新檢查進貨量。', traffic: 1.05, rainChance: 0.55 },
+        { name: '收攤前最後一小時', detail: '15:00 結算，剩下的熟食仍會報廢。', traffic: 0.9, rainChance: 0.40 }
+    ];
+    const MAX_ROUNDS = PERIODS.length;
+    const PROFIT_GOAL = 3000;
+    const RANK_FLOORS = { A: 4500, S: 6750, SSS: 8200 };
+    const LEADERBOARD_KEY = 'shiliu-chicken-leaderboard-v1';
+    const SCORE_LIMIT = 10;
+    const DEFAULT_TEAM = '未命名隊伍';
+    const LUNCH_ROUNDS = [3, 4];
+    const UPGRADES = {
+        queue: { name: '🚧 排隊引導牌', cost: 180, effect: '少於 16 人買不到時，不扣缺貨人氣（原為 8 人）', queueTolerance: 8 },
+        print: { name: '🖨️ 班級宣傳工具組', cost: 230, effect: '所有宣傳費打 75 折，四捨五入', promoDiscount: 0.25 },
+        supplies: { name: '🥩 原料團購合約', cost: 290, effect: '每份備料成本減 $2', unitDiscount: 2 },
+        sign: { name: '✨ 加大發光招牌', cost: 340, effect: '每回合多 4 位顧客', customers: 4 },
+        canopy: { name: '☂️ 防雨排隊棚', cost: 370, effect: '遇到雨天，事件造成的客流跌幅減半', rainProtection: 0.5 },
+        prep: { name: '🔪 備料工作台', cost: 430, effect: '每回合產能 +15 份，可與油炸鍋疊加', capacity: 15 },
+        stamp: { name: '🎟️ 回頭客集點卡', cost: 460, effect: '當回合賣出至少 25 份，結算時人氣額外 +4', repeatPopularity: 4 },
+        service: { name: '🍽️ 午餐快取窗口', cost: 520, effect: '11:00 到 13:00，基礎客流增加 15%', lunchBoost: 0.15 },
+        spice: { name: '🧂 獨家秘製胡椒鹽', cost: 700, effect: '顧客感受的價格低 $8，依標價收款', priceTolerance: 8 },
+        fryer: { name: '🔥 雙槽大型油炸鍋', cost: 800, effect: '每回合產能 +30 份，可與工作台疊加', capacity: 30 }
+    };
+    const PROMOTIONS = {
+        flyer: { name: '🗒️ 班級傳單', cost: 85, effect: '固定多 4 位顧客，下雨也有效', customers: 4, reputation: 1, referrals: 1 },
+        broadcast: { name: '📢 校園廣播', cost: 145, effect: '本回合人氣暫時 +16，最高 100', temporaryPopularity: 16, reputation: 2, referrals: 2 },
+        demo: { name: '🍗 現炸品質展示', cost: 125, effect: '抵銷最多 $5 的高價影響，有胡椒鹽時最多 $4，照原價收款', priceRelief: 5, combinedLimit: 12, reputation: 1, referrals: 3 },
+        social: { name: '📱 校慶限時動態', cost: 205, effect: '基礎客流增加 15%', demandBoost: 0.15, reputation: 2, referrals: 8 },
+        lunch: { name: '🚩 午餐快閃導客', cost: 245, effect: '固定多 12 位顧客，限 11:00 到 13:00', customers: 12, lunchOnly: true, reputation: 1 }
+    };
+    const NO_PROMO = { name: '未宣傳', cost: 0 };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const el = (id) => document.getElementById(id);
+    const money = (value) => `${value < 0 ? '−' : ''}$${Math.abs(value).toLocaleString('zh-TW')}`;
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const hourLabel = (index) => String(9 + index).padStart(2, '0') + ':00';
+
+    let state = {};
+    let archive = { scores: [], latest: null, titles: [] };
+    let canSaveArchive = true;
+    let replay = { run: null, step: 0, animation: null, timer: null, playing: false, finished: false };
+
+    // 初始化 / 重置遊戲狀態
+    function initState() {
+        state = {
+            round: 1, // 1 ~ 6 (09:00 ~ 15:00)
+            money: INITIAL_MONEY,
+            popularity: INITIAL_POPULARITY,
+            pendingReferrals: 0,
+            stockToBuy: 20, // 本回合預計進貨數量
+            price: 65,      // 雞排售價
+            promoId: null,
+            upgrades: new Set(),
+            upgradeSpend: 0,
+            seenEvents: new Set(),
+            weather: Array(MAX_ROUNDS).fill(null),
+            isSimulating: false,
+            rounds: [],
+            completedRun: null,
+            // 累計統計數據
+            stats: {
+                totalRevenue: 0,
+                totalCost: 0,
+                totalCustomers: 0,
+                totalWasted: 0
+            },
+            // 單回合暫存結果
+            currentRoundData: null
+        };
+        updateStallEquipment();
+        updatePeriodStrip();
+    }
+
+    function renderStallEquipment(scene, installed) {
+        for (const part of scene.querySelectorAll('[data-stall-upgrade], [data-stall-base]')) {
+            const upgrade = part.dataset.stallUpgrade;
+            const visible = upgrade ? installed.has(upgrade) : !installed.has(part.dataset.stallBase);
+            part.toggleAttribute('hidden', !visible);
+        }
+    }
+
+    function updateStallEquipment() {
+        renderStallEquipment(el('stall-scene'), state.upgrades);
+        const equipped = [...state.upgrades].map((id) => UPGRADES[id].name).join('、');
+        el('stall-equipment').textContent = equipped
+            ? '攤位已裝設 ' + equipped + '。'
+            : '攤位有單槽油炸鍋、展示櫃和紅白棚頂。';
+    }
+
+    function perk(key) {
+        let total = 0;
+        for (const id of state.upgrades) total += UPGRADES[id][key] ?? 0;
+        return total;
+    }
+
+    function getMaxCapacity() {
+        return BASE_CAPACITY + perk('capacity');
+    }
+
+    function getUnitCost() {
+        return UNIT_COST - perk('unitDiscount');
+    }
+
+    function getPromoCost(promo = PROMOTIONS[state.promoId] ?? NO_PROMO) {
+        return Math.round(promo.cost * (1 - perk('promoDiscount')));
+    }
+
+    function getStockLimit() {
+        const affordable = Math.floor((state.money - getPromoCost()) / getUnitCost());
+        return clamp(affordable, 0, getMaxCapacity());
+    }
+
+    function getCurrentRoundExpense() {
+        return state.stockToBuy * getUnitCost() + getPromoCost();
+    }
+
+    // 顯示浮動提示動畫
+    function showFloatingText(targetId, text, color) {
+        if (el('quick-round').checked || reducedMotion.matches) return;
+        const target = el(targetId);
+        if (!target) return;
+        target.querySelector('.floating-text')?.remove();
+        const label = document.createElement('div');
+        label.className = 'floating-text';
+        label.textContent = text;
+        label.style.color = color;
+        label.style.left = '50%';
+        label.style.top = '0px';
+        target.appendChild(label);
+        setTimeout(() => label.remove(), 1200);
+    }
+
+    function adjustStock(delta) {
+        if (state.isSimulating) return;
+        state.stockToBuy = clamp(state.stockToBuy + delta, 0, getStockLimit());
+        updateUI();
+    }
+
+    function adjustPrice(delta) {
+        if (state.isSimulating) return;
+        state.price = clamp(state.price + delta, getUnitCost(), 120);
+        updateUI();
+    }
+
+    function promoAvailable(promo, round = state.round) {
+        return !promo.lunchOnly || LUNCH_ROUNDS.includes(round);
+    }
+
+    function choosePromo(id) {
+        if (state.isSimulating) return;
+        const promo = id === state.promoId ? NO_PROMO : (PROMOTIONS[id] ?? NO_PROMO);
+        if (!promoAvailable(promo) || state.stockToBuy * getUnitCost() + getPromoCost(promo) > state.money) return;
+        state.promoId = promo === NO_PROMO ? null : id;
+        updateUI();
+    }
+
+    function buyUpgrade(id) {
+        const item = UPGRADES[id];
+        if (state.isSimulating || !item || state.upgrades.has(id) ||
+            item.cost > state.money - getCurrentRoundExpense()) return;
+
+        state.money -= item.cost;
+        state.stats.totalCost += item.cost;
+        state.upgradeSpend += item.cost;
+        state.upgrades.add(id);
+        updateStallEquipment();
+        const message = '已裝設 ' + item.name + '。' + item.effect;
+        el('upgrade-message').textContent = message;
+        el('ui-shop-message').textContent = message;
+        updateUI();
+    }
+
+    function buildShopOptions(containerId, items, onSelect) {
+        for (const [id, item] of Object.entries(items)) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn-toggle';
+            button.dataset.choice = id;
+            button.innerHTML = `
+                <span class="toggle-info">
+                    <span class="toggle-name">${item.name}</span>
+                    <span class="toggle-desc">${item.effect}</span>
+                    <span class="return-hint"></span>
+                </span>
+                <span class="toggle-price"></span>`;
+            button.addEventListener('click', () => onSelect(id));
+            el(containerId).append(button);
+        }
+    }
+
+    function upgradeReturnHint(item) {
+        const remaining = MAX_ROUNDS - state.round + 1;
+        if (item.unitDiscount) {
+            const portions = Math.ceil(item.cost / item.unitDiscount);
+            return `回本需備料 ${portions} 份。` +
+                (portions > getMaxCapacity() * remaining ? '以目前產能，剩餘時段不足。' : '');
+        }
+
+        if (item.promoDiscount) {
+            const broadcast = PROMOTIONS.broadcast.cost;
+            const savings = broadcast - Math.round(broadcast * (1 - item.promoDiscount));
+            let maxSavings = 0;
+            for (let round = state.round; round <= MAX_ROUNDS; round++) {
+                const available = Object.values(PROMOTIONS).filter((promo) => promoAvailable(promo, round));
+                maxSavings += Math.max(...available.map((promo) => promo.cost - Math.round(promo.cost * (1 - item.promoDiscount))));
+            }
+            return `以校園廣播為例，每次省 ${money(savings)}。剩餘時段最多可省 ${money(maxSavings)}。` +
+                (maxSavings < item.cost ? '宣傳折扣不足以回本。' : '');
+        }
+
+        const margin = state.price - getUnitCost();
+        return margin > 0
+            ? `以單份毛利 ${money(margin)} 估算，需多賣 ${Math.ceil(item.cost / margin)} 份回本。`
+            : '目前單份毛利為 $0，增加銷量也無法回本。';
+    }
+
+    function updateShop() {
+        const budget = state.money - getCurrentRoundExpense();
+        const promoBudget = state.money - state.stockToBuy * getUnitCost();
+        el('upgrade-budget').textContent = `可用 ${money(budget)} · 剩 ${MAX_ROUNDS - state.round + 1} 個營業回合`;
+        el('promo-budget').textContent = `宣傳可用 ${money(promoBudget)} · 目前 ${PROMOTIONS[state.promoId]?.name ?? '未宣傳'}`;
+        el('cancel-promo').disabled = state.isSimulating || state.promoId === null;
+
+        const baseline = calculateDemand(forecastPlan(makeRoundPlan(null)));
+        for (const button of el('promo-options').children) {
+            const id = button.dataset.choice;
+            const promo = PROMOTIONS[id];
+            const cost = getPromoCost(promo);
+            const selected = id === state.promoId;
+            const available = promoAvailable(promo);
+            const hint = button.querySelector('.return-hint');
+            if (available) {
+                const visitors = calculateDemand(forecastPlan(makeRoundPlan(id)));
+                const gain = visitors - baseline;
+                hint.textContent = `目前售價下，晴天預估多 ${gain} 人` +
+                    (gain && state.stockToBuy <= baseline ? '，留意備貨量' : '');
+            } else {
+                hint.textContent = '';
+            }
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+            button.disabled = state.isSimulating || !available || cost > promoBudget;
+            let label = money(cost);
+            if (selected) label += ' · 已選';
+            else if (!available) label += ' · 午餐限定';
+            else if (cost > promoBudget) label += ' · 資金不足';
+            button.lastElementChild.textContent = label;
+        }
+
+        for (const button of el('upgrade-options').children) {
+            const id = button.dataset.choice;
+            const item = UPGRADES[id];
+            const owned = state.upgrades.has(id);
+            button.classList.toggle('purchased', owned);
+            button.disabled = state.isSimulating || owned || item.cost > budget;
+            const status = owned ? ' · 已擁有' : (item.cost > budget ? ' · 資金不足' : ' · 購買');
+            button.lastElementChild.textContent = money(item.cost) + status;
+            button.querySelector('.return-hint').textContent = owned ? '' : upgradeReturnHint(item);
+        }
+    }
+
+    function makeRoundPlan(promoId = state.promoId) {
+        const promo = PROMOTIONS[promoId] ?? NO_PROMO;
+        return {
+            availableStock: state.stockToBuy,
+            effectivePrice: state.price,
+            demandMultiplier: 1 + (promo.demandBoost ?? 0),
+            bonusCustomers: (promo.customers ?? 0) + perk('customers'),
+            temporaryPopularity: promo.temporaryPopularity ?? 0,
+            priceRelief: promo.priceRelief
+                ? Math.min(promo.priceRelief, Math.max(0, promo.combinedLimit - perk('priceTolerance')))
+                : 0,
+            promoName: promo.name,
+            promoCost: getPromoCost(promo),
+            stockCost: state.stockToBuy * getUnitCost(),
+            unitCost: getUnitCost(),
+            upgradeSpend: state.upgradeSpend,
+            popDelta: 0,
+            extraCost: 0,
+            note: ''
+        };
+    }
+
+    function priceForDemand(ctx) {
+        const adjustedPrice = ctx.effectivePrice - perk('priceTolerance');
+        const relief = Math.min(ctx.priceRelief, Math.max(0, adjustedPrice - 65));
+        return adjustedPrice - relief;
+    }
+
+    // 預估與結算共用需求模型，結算才套用事件和隨機波動。
+    function calculateDemand(ctx, noise = 1) {
+        const price = priceForDemand(ctx);
+        const overPrice = Math.max(0, price - 65);
+        const priceFactor = overPrice
+            ? Math.max(0.12, 1 - overPrice * 0.028 - Math.pow(overPrice, 1.35) * 0.008)
+            : 1 + (65 - price) * 0.022;
+        const pop = clamp(state.popularity + ctx.temporaryPopularity + ctx.popDelta, 0, 100);
+        const lunchBoost = LUNCH_ROUNDS.includes(state.round) ? perk('lunchBoost') : 0;
+        const demand = (21 + pop * 0.30) * priceFactor * PERIODS[state.round - 1].traffic *
+            (1 + lunchBoost) * ctx.demandMultiplier * noise;
+        return Math.max(1, Math.round(demand) + ctx.bonusCustomers);
+    }
+
+    function forecastPlan(plan, rainy = false) {
+        const projected = {...plan};
+        const event = rainy ? RAIN_EVENT : EVENTS.find((item) => item.id === PERIODS[state.round - 1].event);
+        event?.choices[0].apply(projected);
+        return projected;
+    }
+
+    function forecastRange(plan) {
+        return `${calculateDemand(plan, 0.92)}–${calculateDemand(plan, 1.08)} 人`;
+    }
+
+    function updateForecast(plan) {
+        const projected = forecastPlan(plan);
+        const low = calculateDemand(projected, 0.92);
+        const high = calculateDemand(projected, 1.08);
+        const cost = plan.stockCost + plan.promoCost;
+        const lowNet = Math.min(low, state.stockToBuy) * state.price - cost;
+        const highNet = Math.min(high, state.stockToBuy) * state.price - cost;
+        const breakEven = Math.ceil(cost / state.price);
+        el('ui-forecast').textContent = `${low}–${high} 人`;
+        el('ui-forecast-net').textContent = lowNet === highNet ? money(lowNet) : `${money(lowNet)} 至 ${money(highNet)}`;
+        el('ui-break-even').textContent = cost === 0 ? '—' : `${breakEven} 份${breakEven > state.stockToBuy ? '（備貨不足）' : ''}`;
+        el('ui-profit-goal').textContent = `${money(state.stats.totalRevenue - state.stats.totalCost)} / ${money(PROFIT_GOAL)}`;
+        let hint = '備貨預估以未下雨為準，包含已排定活動。營運淨利不含升級費。';
+        if (state.stockToBuy === 0 && state.promoId !== null) hint += '請先備貨或取消宣傳。';
+        else if (state.stockToBuy > high) hint += '目前備貨高於預估客流，可能有剩料。';
+        else if (state.stockToBuy > 0 && state.stockToBuy < low) hint += '目前備貨偏少，可能提早售完。';
+        el('ui-forecast-note').textContent = hint + `S 級門檻 ${money(RANK_FLOORS.S)}。`;
+    }
+
+    function updatePeriodStrip() {
+        el('stage-area').dataset.hour = state.round - 1;
+        el('period-strip').innerHTML = PERIODS.map((period, index) => {
+            const current = index === state.round - 1 ? ' aria-current="time"' : '';
+            const past = index < state.round - 1 ? ' past' : '';
+            return `<span class="period-chip${past}" title="${period.name}"${current}>${hourLabel(index)}</span>`;
+        }).join('');
+        const rainChance = Math.round(PERIODS[state.round - 1].rainChance * 100);
+        const sky = el('forecast-sky');
+        const thresholds = [10, 20, 25, 35, 40, 50];
+        [...sky.children].forEach((cloud, i) => { cloud.hidden = rainChance < thresholds[i]; });
+        sky.style.setProperty('--cloud-cover', rainChance / 100);
+        sky.style.setProperty('--cloud-color', `hsl(210 40% ${100 - Math.max(0, rainChance - 15) * .45}%)`);
+        el('rain-chance').textContent = `${rainChance}%`;
+        el('btn-weather').setAttribute('aria-label', `天氣預報，本時段降雨機率 ${rainChance}%`);
+    }
+
+    function showPeriodMenu(weather) {
+        el(weather ? 'weather-list' : 'schedule-list').innerHTML = PERIODS.map((period, index) => {
+            const actual = state.weather[index];
+            const current = index === state.round - 1;
+            const detail = weather
+                ? `降雨機率 ${Math.round(period.rainChance * 100)}%${actual ? ' · 實際' + (actual === 'rain' ? '下雨' : '未下雨') : ''}`
+                : period.detail;
+            return `<li${current ? ' aria-current="time"' : ''}>
+                <strong>${hourLabel(index)}–${hourLabel(index + 1)}${current ? ' · 本時段' : ''}</strong>
+                <span>${period.name}</span><span class="shop-note">${detail}</span>
+            </li>`;
+        }).join('');
+        if (weather) {
+            const plan = makeRoundPlan();
+            el('weather-estimates').textContent = `本時段依目前售價估算。未下雨約 ${forecastRange(forecastPlan(plan))}；下雨且維持原價約 ${forecastRange(forecastPlan(plan, true))}。`;
+        }
+        el(weather ? 'weather-dialog' : 'schedule-dialog').showModal();
+    }
+
+    let vendorTimer, lastMood, lastGreeting = -Infinity;
+    const recentLines = [];
+
+    function clearGreeting() {
+        clearTimeout(vendorTimer);
+        delete el('stall-wrapper').dataset.mood;
+        el('vendor-line').textContent = '';
+        for (const id of ['vendor-pose', 'vendor-line']) {
+            el(id).getAnimations().forEach(animation => animation.cancel());
+        }
+    }
+
+    function greetVendor() {
+        const now = performance.now();
+        const chatter = [
+            ['wink', '雞排要切嗎？我只切重點！'],
+            ['cheer', '哈囉！今天也要酥酥脆脆！'],
+            ['oops', '咦？下課鐘響了嗎？'],
+            ['wink', '偷偷說，邊邊最酥。'],
+            ['cheer', '聞到了嗎？這就是校慶！'],
+            ['oops', '糟糕，我自己也餓了。'],
+            ['wink', '老樣子？加辣不切？'],
+            ['cheer', '今日特餐：笑容一份！']
+        ];
+        const special = [];
+        const rapidTap = now - lastGreeting < 650;
+        if (rapidTap) {
+            special.push(['oops', '別戳啦！我又不是雞排！'], ['wink', '暗號收到，胡椒加倍！']);
+        } else if (el('stall-scene').querySelector('[data-sold-out]')) {
+            special.push(['cheer', '完售！連酥皮屑都沒了！']);
+        } else if (state.isSimulating) {
+            special.push(['cheer', '下一位！小心燙喔！']);
+            if (el('weather-layer').classList.contains('rain-mode')) {
+                special.unshift(['oops', '雨傘借過，雞排怕濕！']);
+            }
+        } else if (!state.stockToBuy) {
+            special.push(['oops', '今天只賣空氣嗎？']);
+        } else {
+            if (state.upgrades.has('spice')) special.push(['wink', '秘方？先答應我不打噴嚏。']);
+            if (state.upgrades.has('sign')) special.push(['cheer', '招牌亮不亮？我擦的！']);
+            if (state.price >= 90) special.push(['oops', '這價格，要附簽名嗎？']);
+            if (LUNCH_ROUNDS.includes(state.round)) special.push(['cheer', '午餐時間，夾子舞跳起來！']);
+            if (state.round === MAX_ROUNDS) special.push(['wink', '最後一小時，撐住啊雙腿！']);
+        }
+        lastGreeting = now;
+        const fresh = ([, line]) => !recentLines.includes(line);
+        const candidates = special.filter(fresh);
+        // Keep playful clicks independent of the random draws used for business events.
+        const [roll, pick] = crypto.getRandomValues(new Uint32Array(2));
+        const pool = candidates.length && (rapidTap || state.isSimulating || !state.stockToBuy || roll % 2)
+            ? candidates : chatter.filter(fresh);
+        const varied = pool.filter(([mood]) => mood !== lastMood);
+        const options = varied.length ? varied : pool;
+        const [mood, line] = options[pick % options.length];
+        lastMood = mood;
+        recentLines.push(line);
+        if (recentLines.length > 5) recentLines.shift();
+        showVendorReaction(mood, line);
+    }
+
+    function showVendorReaction(mood, line, duration = 2600) {
+        clearGreeting();
+        el('stall-wrapper').dataset.mood = mood;
+        el('vendor-line').textContent = line;
+        if (!reducedMotion.matches) {
+            const poses = {
+                wink: ['rotate(-9deg)', 'rotate(4deg)'],
+                cheer: ['translateY(-5px)', 'translateY(-2px)'],
+                sad: ['translateY(3px) rotate(-5deg)', 'translateY(2px)'],
+                oops: ['translateX(-2px) rotate(-5deg)', 'translateX(2px) rotate(5deg)']
+            };
+            el('vendor-pose').animate({transform: ['none', ...poses[mood], 'none']}, {duration: 430, easing: 'ease-out'});
+            el('vendor-line').animate({transform: ['scale(.7)', 'scale(1.06)', 'scale(1)']}, 180);
+        }
+        vendorTimer = setTimeout(clearGreeting, duration);
+    }
+
+    function showStallStock(stock, phase = 'planning', scene = el('stall-scene')) {
+        const tag = scene.querySelector('[data-stall-stock]');
+        const soldOut = stock === 0 && phase === 'selling';
+        scene.querySelector('[data-stall-stock-label]').textContent = phase === 'planning' ? '備貨數量' : (phase === 'closed' ? '營業結束' : '剩餘雞排');
+        tag.textContent = soldOut ? '售罄' : (phase === 'closed' ? '打烊' : `${stock} 份`);
+        tag.toggleAttribute('data-sold-out', soldOut);
+    }
+
+    function updateUI() {
+        const hour = hourLabel(state.round - 1);
+        const cap = getMaxCapacity();
+        const unitCost = getUnitCost();
+        const plan = makeRoundPlan();
+        const cost = plan.stockCost + plan.promoCost;
+        const remaining = state.money - cost;
+        const canPlan = !state.isSimulating;
+        el('btn-challenge').disabled = !canPlan || state.round !== 1;
+        el('btn-challenge').textContent = challengeCode ? '碼 ' + challengeCode : '教師挑戰碼';
+        el('btn-challenge').classList.toggle('active', !!challengeCode);
+        el('forecast-sky').hidden = !canPlan;
+
+        el('ui-money').textContent = money(state.money);
+        el('ui-pop').textContent = `${state.popularity} / 100`;
+        el('stat-pop-box').style.setProperty('--pop', state.popularity + '%');
+        const previous = state.rounds.at(-2)?.popularity ?? INITIAL_POPULARITY;
+        const gain = state.popularity - previous;
+        el('pop-level').textContent = popularityLevel(state.popularity) +
+            (state.rounds.length && gain ? ' · 上回合 ' + (gain > 0 ? '+' : '') + gain : '');
+        el('pop-level').classList.toggle('star', state.popularity >= 80);
+        el('ui-time').textContent = `${hour} · ${state.round}/${MAX_ROUNDS} 回合`;
+        el('svg-price-tag').textContent = money(state.price);
+        if (canPlan) showStallStock(state.stockToBuy);
+        el('ui-unit-cost').textContent = `成本 ${money(unitCost)} / 份`;
+        el('ui-stock-input').textContent = `${state.stockToBuy} 份`;
+        el('ui-stock-cost').textContent = money(plan.stockCost);
+        el('ui-max-cap').textContent = `${cap} 份`;
+        el('ui-capacity-badge').textContent = cap;
+        el('ui-price-input').textContent = money(state.price);
+        el('ui-unit-profit').textContent = money(state.price - unitCost);
+        const adjustedPrice = priceForDemand(plan);
+        el('ui-price-eval').textContent = adjustedPrice <= 55 ? '平價' : adjustedPrice <= 68 ? '適中' : adjustedPrice <= 80 ? '偏高' : '高價';
+
+        el('btn-promo').classList.toggle('active', state.promoId !== null);
+        el('ui-promo-name').textContent = plan.promoName;
+        el('ui-promo-price').textContent = money(plan.promoCost);
+        el('ui-upgrade-count').textContent = `${state.upgrades.size} / ${Object.keys(UPGRADES).length}`;
+        const canBuyStock = canPlan && getStockLimit() > 0;
+        el('btn-fill-stock').disabled = !canBuyStock;
+        el('btn-clear-stock').disabled = !canPlan || state.stockToBuy === 0;
+        el('btn-promo').disabled = !canPlan;
+        el('btn-upgrades').disabled = !canPlan;
+        el('btn-schedule').disabled = !canPlan;
+        el('btn-weather').disabled = !canPlan;
+        el('btn-leaderboard').disabled = !canPlan;
+        el('btn-titles').disabled = !canPlan;
+        el('quick-round').disabled = !canPlan;
+
+        document.querySelectorAll('.btn-step').forEach((button) => { button.disabled = !canPlan; });
+        const start = el('btn-start-round');
+        start.disabled = !canPlan || remaining < 0 || (state.stockToBuy === 0 && state.promoId !== null);
+        start.textContent = canPlan
+            ? `${state.stockToBuy > 0 ? '🔔 開始營業' : '略過本時段'}（${hour}）`
+            : '回合進行中';
+
+        if (canPlan) {
+            el('ui-total-expense').textContent = money(cost);
+            el('ui-remain-money').textContent = money(remaining);
+            updateForecast(plan);
+        }
+        if (el('promo-dialog').open || el('upgrade-dialog').open) updateShop();
+    }
+
+    /**
+     * 隨機事件資料庫
+     */
+    const EVENTS = [
+        {
+            id: 'principal',
+            icon: '👔',
+            title: '校長帶老師巡視攤位！',
+            desc: '石榴國中校長帶著主任與老師們走過來，聞到安澤雞排的香味停下了腳步！',
+            choices: [
+                {
+                    title: '熱情招待並親自介紹特色',
+                    hint: '老師們大方捧場！額外增加 12 位顧客，人氣 +6',
+                    apply: (ctx) => {
+                        ctx.bonusCustomers += 12;
+                        ctx.popDelta += 6;
+                        ctx.note = '校長與老師們對雞排讚不絕口，帶動了買氣！';
+                    }
+                },
+                {
+                    title: '免費請校長吃一塊試吃 (消耗2份庫存)',
+                    hint: '若庫存>=2，校長在全校廣播大讚！人氣 +15，顧客 +8',
+                    condition: (ctx) => ctx.availableStock >= 2,
+                    apply: (ctx) => {
+                        ctx.availableStock -= 2;
+                        ctx.bonusCustomers += 8;
+                        ctx.popDelta += 15;
+                        ctx.referrals = 3;
+                        ctx.note = '校長用校內廣播推薦安澤爆汁雞排，全校轟動！';
+                    }
+                }
+            ]
+        },
+        {
+            id: 'rain',
+            icon: '🌧️',
+            title: '操場突然下起陣雨！',
+            desc: '烏雲密佈，雨滴落了下來，操場上的同學紛紛找地方躲雨，人潮明顯變少了...',
+            isRain: true,
+            choices: [
+                {
+                    title: '撐傘繼續叫賣，雨中送暖',
+                    hint: '客流減少 35%（防雨棚可減半），人氣 +4',
+                    apply: (ctx) => {
+                        ctx.demandMultiplier *= 1 - 0.35 * (1 - perk('rainProtection'));
+                        ctx.popDelta += 4;
+                        ctx.note = '雖然下雨人潮變少，但敬業精神贏得同學讚賞。';
+                    }
+                },
+                {
+                    title: '推出「雨天暖心折價 $10」促銷',
+                    hint: '售價最多降 $10（最低為備料成本），客流減少 10%（防雨棚可減半），人氣 +9',
+                    apply: (ctx) => {
+                        ctx.effectivePrice = Math.max(getUnitCost(), ctx.effectivePrice - 10);
+                        ctx.demandMultiplier *= 1 - 0.10 * (1 - perk('rainProtection'));
+                        ctx.popDelta += 9;
+                        ctx.referrals = 5;
+                        ctx.note = '雨天折價 $10 成功吸引躲雨的同學前來購買！';
+                    }
+                }
+            ]
+        },
+        {
+            id: 'rival',
+            icon: '📢',
+            title: '隔壁班推出「買一送一」大促銷！',
+            desc: '隔壁班的炸物攤突然拿出大聲公喊出限時買一送一，好多原本要排隊的同學被吸引過去了！',
+            choices: [
+                {
+                    title: '堅持真材實料，比隔壁更大塊！',
+                    hint: '流失 20% 顧客，但吃過的都說讚，人氣不減反增 +3',
+                    apply: (ctx) => {
+                        ctx.demandMultiplier *= 0.80;
+                        ctx.popDelta += 3;
+                        ctx.note = '隔壁班促銷搶走部分客人，但我們的品質守住了口碑！';
+                    }
+                },
+                {
+                    title: '花 $200 緊急加碼送冰紅茶',
+                    hint: '花費 $200 班費，成功留住所有顧客且人氣 +8',
+                    condition: (ctx) => state.money >= 200,
+                    apply: (ctx) => {
+                        state.money -= 200;
+                        ctx.extraCost += 200;
+                        ctx.popDelta += 8;
+                        ctx.referrals = 4;
+                        ctx.note = '緊急加送冰紅茶大獲好評，成功反擊隔壁班！';
+                    }
+                }
+            ]
+        },
+        {
+            id: 'dance_club',
+            icon: '💃',
+            title: '熱舞社在攤位前熱力開場！',
+            desc: '動感的音樂響起，熱舞社同學在旁邊表演，瞬間聚集了大批圍觀的國中生與家長！',
+            choices: [
+                {
+                    title: '趁著人潮高峰大聲叫賣！',
+                    hint: '人潮大爆發！顧客數增加 35%，人氣 +6',
+                    apply: (ctx) => {
+                        ctx.demandMultiplier *= 1.35;
+                        ctx.popDelta += 6;
+                        ctx.note = '熱舞社帶來超多圍觀人潮，雞排攤生意強強滾！';
+                    }
+                }
+            ]
+        },
+        {
+            id: 'parents_order',
+            icon: '📦',
+            title: '家長會長前來大量訂購！',
+            desc: '家長會長想幫工作人員與志工買點心，詢問能不能直接現場包下 15 份雞排！',
+            choices: [
+                {
+                    title: '沒問題！優先為家長會出餐',
+                    hint: '額外增加 15 位團購需求 (受限於現有庫存)，人氣 +7',
+                    apply: (ctx) => {
+                        ctx.bonusCustomers += 15;
+                        ctx.popDelta += 7;
+                        ctx.note = '家長會長大手筆訂購，班費進帳滿滿！';
+                    }
+                },
+                {
+                    title: '配合團購，全攤推出限時 9 折',
+                    hint: '本回合所有雞排打 9 折，額外增加 18 位需求且人氣 +12',
+                    apply: (ctx) => {
+                        ctx.effectivePrice = Math.round(ctx.effectivePrice * 0.9);
+                        ctx.bonusCustomers += 18;
+                        ctx.popDelta += 12;
+                        ctx.referrals = 4;
+                        ctx.note = '給家長會 9 折優惠，會長開心表示下午還會再來！';
+                    }
+                }
+            ]
+        }
+    ];
+
+    const RAIN_EVENT = EVENTS.find((event) => event.isRain);
+    const SURPRISE_EVENTS = EVENTS.filter((event) => !event.isRain && !PERIODS.some((period) => period.event === event.id));
+
+    // 先排好整天的事件，跳過營業或改變選項都不會挪動後面的亂數。
+    let challengeCode = '';
+    let challengeDay = null;
+    function buildChallenge(code) {
+        let seed = 2166136261;
+        for (const digit of code) seed = Math.imul(seed ^ digit.charCodeAt(0), 16777619);
+        function draw() {
+            seed = (seed + 0x6D2B79F5) | 0;
+            let n = Math.imul(seed ^ seed >>> 15, seed | 1);
+            n ^= n + Math.imul(n ^ n >>> 7, n | 61);
+            return ((n ^ n >>> 14) >>> 0) / 4294967296;
+        }
+        let pool = [];
+        return PERIODS.map(period => {
+            const rain = draw() < period.rainChance;
+            let event = rain ? RAIN_EVENT : EVENTS.find(item => item.id === period.event);
+            if (!event && draw() < .75) {
+                if (!pool.length) pool = [...SURPRISE_EVENTS];
+                event = pool.splice(Math.floor(draw() * pool.length), 1)[0];
+            }
+            return { weather: rain ? 'rain' : 'dry', event, noise: .92 + draw() * .16 };
+        });
+    }
+
+    function setChallenge(code) {
+        if (state.round !== 1 || state.isSimulating) return;
+        challengeCode = code;
+        challengeDay = code ? buildChallenge(code) : null;
+        el('challenge-dialog').close();
+        updateUI();
+    }
+
+    // 開始營業回合
+    function startRound() {
+        if (state.isSimulating) return;
+        const plan = makeRoundPlan();
+        const expense = plan.stockCost + plan.promoCost;
+        if (expense > state.money || (plan.availableStock === 0 && plan.promoCost > 0)) return;
+
+        plan.forecast = forecastRange(forecastPlan(plan));
+        const period = PERIODS[state.round - 1];
+        const fixed = challengeDay?.[state.round - 1];
+        plan.weather = fixed?.weather ?? (Math.random() < period.rainChance ? 'rain' : 'dry');
+        plan.noise = fixed?.noise;
+        state.weather[state.round - 1] = plan.weather;
+        state.money -= expense;
+        state.stats.totalCost += expense;
+        state.isSimulating = true;
+        updateUI();
+        if (expense > 0) showFloatingText('stat-money-box', '−' + money(expense), '#dc2626');
+
+        if (plan.availableStock === 0) {
+            runBusinessSimulation(plan);
+        } else if (fixed) {
+            if (fixed.event) showEventModal(fixed.event, plan);
+            else runBusinessSimulation(plan);
+        } else if (plan.weather === 'rain') {
+            showEventModal(RAIN_EVENT, plan);
+        } else if (period.event) {
+            showEventModal(EVENTS.find((event) => event.id === period.event), plan);
+        } else if (Math.random() < 0.75) {
+            if (state.seenEvents.size === SURPRISE_EVENTS.length) state.seenEvents.clear();
+            const events = SURPRISE_EVENTS.filter((event) => !state.seenEvents.has(event.id));
+            const event = events[Math.floor(Math.random() * events.length)];
+            state.seenEvents.add(event.id);
+            showEventModal(event, plan);
+        } else {
+            runBusinessSimulation(plan);
+        }
+    }
+
+    // 顯示隨機事件選擇視窗
+    function showEventModal(event, roundCtx) {
+        document.getElementById('event-icon').textContent = event.icon;
+        document.getElementById('event-title').textContent = event.title;
+        document.getElementById('event-desc').textContent = event.desc;
+
+        if (event.isRain) {
+            setRainEffect(true);
+        }
+
+        const choicesContainer = document.getElementById('event-choices');
+        choicesContainer.innerHTML = '';
+
+        event.choices.forEach((choice) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-choice';
+            const canChoose = choice.condition ? choice.condition(roundCtx) : true;
+            btn.disabled = !canChoose;
+
+            btn.innerHTML = `
+                <div class="choice-title">👉 ${choice.title}</div>
+                <div class="choice-hint">${canChoose ? choice.hint : '❌ 條件不足 (資金或庫存不夠)'}</div>
+            `;
+
+            btn.onclick = () => {
+                if (!el('modal-event').classList.contains('show')) return;
+                roundCtx.choiceTitle = choice.title;
+                choice.apply(roundCtx);
+                dismissOverlay('modal-event');
+                runBusinessSimulation(roundCtx);
+            };
+            choicesContainer.appendChild(btn);
+        });
+
+        showOverlay('modal-event');
+    }
+
+    // 天氣雨滴特效控制
+    function setRainEffect(active, layer = el('weather-layer')) {
+        layer.innerHTML = '';
+        if (active) {
+            layer.classList.add('rain-mode');
+            for (let i = 0; i < 35; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'raindrop';
+                drop.style.left = `${(i * 29) % 100}%`;
+                drop.style.animationDuration = `${0.5 + (i % 9) * 0.05}s`;
+                drop.style.animationDelay = `${(i % 13) * 0.08}s`;
+                layer.appendChild(drop);
+            }
+        } else {
+            layer.classList.remove('rain-mode');
+        }
+    }
+
+    /**
+     * 核心顧客需求演算法與視覺動畫模擬
+     */
+    function runBusinessSimulation(ctx) {
+        const skipped = state.stockToBuy === 0;
+        const customers = skipped ? 0 : calculateDemand(ctx, ctx.noise ?? (0.92 + Math.random() * 0.16));
+        const sold = Math.min(customers, ctx.availableStock, getMaxCapacity());
+        const wasted = ctx.availableStock - sold;
+        const sampled = state.stockToBuy - ctx.availableStock;
+        const missed = customers - sold;
+
+        // 上一時段的推薦在本次結算才入帳，下次備貨預測才會反映。
+        const referrals = state.pendingReferrals;
+        const promo = PROMOTIONS[state.promoId];
+        const value = ctx.effectivePrice <= 58 ? 10 : ctx.effectivePrice <= 63 ? 5 : 0;
+        const reach = Math.min(1, sold / 15);
+        state.pendingReferrals = state.round < MAX_ROUNDS
+            ? Math.round(reach * Math.min(14, value + (promo?.referrals ?? 0) + (ctx.referrals ?? 0)))
+            : 0;
+        const reputation = {
+            '事件': ctx.popDelta,
+            '銷售口碑': sold >= 50 ? 8 : sold >= 30 ? 6 : sold >= 15 ? 4 : sold ? 2 : 0,
+            '宣傳': promo?.reputation ?? 0,
+            '同學推薦': referrals,
+            '親民價': sold && ctx.effectivePrice <= 58 ? 2 : 0,
+            '價格偏高': sold && priceForDemand(ctx) >= 80 ? -4 : 0,
+            '缺貨': missed >= 8 + perk('queueTolerance') ? -3 : 0,
+            '集點卡': sold >= 25 ? perk('repeatPopularity') : 0
+        };
+
+        const revenue = sold * ctx.effectivePrice;
+        const cost = ctx.stockCost + ctx.promoCost + ctx.extraCost;
+        state.currentRoundData = {
+            customers,
+            sold,
+            wasted,
+            sampled,
+            revenue,
+            stockCost: ctx.stockCost,
+            unitCost: ctx.unitCost,
+            upgradeSpend: ctx.upgradeSpend,
+            effectivePrice: ctx.effectivePrice,
+            weather: ctx.weather,
+            extraCost: ctx.extraCost,
+            net: revenue - cost,
+            reputation,
+            popDelta: Object.values(reputation).reduce((sum, points) => sum + points, 0),
+            note: ctx.note,
+            choiceTitle: ctx.choiceTitle ?? '',
+            forecast: ctx.forecast,
+            promoName: ctx.promoName,
+            promoCost: ctx.promoCost,
+            skipped
+        };
+
+        if (skipped || el('quick-round').checked || reducedMotion.matches) {
+            finishRoundSimulation();
+            return;
+        }
+
+        el('status-ticker').textContent = '🔥 營業中！學生與家長陸續湧入攤位…';
+        showVendorReaction('wink', LUNCH_ROUNDS.includes(state.round) ? '午餐尖峰，開炸！' : '開張啦！第一份給誰？', 1500);
+        showStallStock(ctx.availableStock, 'selling');
+        animateCustomers({
+            stage: el('stage-area'),
+            layer: el('customers-layer'),
+            pickupWindow: state.upgrades.has('service') && LUNCH_ROUNDS.includes(state.round)
+                ? el('stall-art').querySelector('[data-stall-upgrade="service"]') : null,
+            totalCustomers: customers,
+            soldCount: sold,
+            availableStock: ctx.availableStock,
+            unitPrice: ctx.effectivePrice,
+            weather: ctx.weather, upgrades: state.upgrades, roundNumber: state.round,
+            onStockChange: (remaining) => {
+                showStallStock(remaining, 'selling');
+                if (remaining === 0) showVendorReaction('cheer', '耶！最後一份也賣掉啦！');
+            },
+            onComplete: () => {
+                if (state.currentRoundData.net < 0) {
+                    showVendorReaction('sad', sold > 0 && wasted === 0 ? '賣光了，怎麼還是虧了？' : '嗚，這回合虧本了…');
+                    setTimeout(finishRoundSimulation, 1300);
+                } else {
+                    finishRoundSimulation();
+                }
+            }
+        }).resume();
+    }
+
+    // 顧客走過攤位與購買的像素動畫
+    function animateCustomers({
+        stage, layer, pickupWindow, totalCustomers, soldCount, availableStock,
+        unitPrice, weather, upgrades, roundNumber, onStockChange, onComplete, pace = 1
+    }) {
+        layer.replaceChildren();
+        const stageBox = stage.getBoundingClientRect();
+        const width = Math.max(1, stageBox.width);
+        const pickupBox = pickupWindow?.getBoundingClientRect();
+        const walkingSpeed = Math.max(0.31, width / 2850);
+        const visualCount = Math.min(14, totalCustomers, Math.max(3, Math.ceil(totalCustomers / 3)));
+        const buyerCount = soldCount > 0 ? clamp(Math.round(visualCount * soldCount / totalCustomers), 1, soldCount) : 0;
+        const hairColors = ['#3d2b1f', '#1d3557', '#6d597a', '#b56576', '#2b2d42'];
+        const shirtColors = ['#4cc9f0', '#f72585', '#7209b7', '#43aa8b', '#f9c74f', '#90be6d'];
+
+        const customers = Array.from({ length: visualCount }, (_, index) => {
+            const buying = index < buyerCount;
+            const pickup = Boolean(pickupBox) && buying && index % 2 === 0;
+            const fromLeft = !pickup && index % 2 === 0;
+            const start = fromLeft ? -56 : width + 56;
+            const end = fromLeft ? width + 56 : -56;
+            const counter = pickup ? pickupBox.left + pickupBox.width / 2 - stageBox.left : width / 2;
+            const target = counter - 22 + (pickup ? 0 : (index * 37) % 59 - 29);
+            const enter = Math.abs(target - start) / walkingSpeed;
+            const leave = Math.abs(end - target) / walkingSpeed;
+            const delay = index * 160;
+            const portions = buying
+                ? Math.floor((index + 1) * soldCount / buyerCount) - Math.floor(index * soldCount / buyerCount) : 0;
+            return { index, pickup, start, end, target, enter, leave, delay, portions, arrived: false, done: false, sprite: null };
+        });
+
+        const stopTime = Math.max(750, ...customers.map((customer) => customer.delay + customer.enter + 450 + customer.leave));
+        let stockLeft = availableStock;
+        let elapsed = 0;
+        let lastTime = null;
+        let frameId = null;
+        let stopped = false;
+
+        function createSprite(index) {
+            const sprite = document.createElement('div');
+            sprite.className = 'customer-sprite';
+            const hair = hairColors[index % hairColors.length];
+            const shirt = shirtColors[(index * 2) % shirtColors.length];
+            sprite.innerHTML = `
+                <div class="customer-bubble" style="opacity:0;"></div>
+                <svg viewBox="0 0 36 48" width="38" height="50">
+                    <rect x="8" y="22" width="20" height="18" rx="4" fill="${shirt}" stroke="#3d2b1f" stroke-width="2.5"/>
+                    <rect x="6" y="4" width="24" height="20" rx="5" fill="#ffcdb2" stroke="#3d2b1f" stroke-width="2.5"/>
+                    <path d="M 6 10 Q 18 2 30 10 L 30 6 Q 18 0 6 6 Z" fill="${hair}"/>
+                    <circle cx="14" cy="14" r="2" fill="#3d2b1f"/>
+                    <circle cx="22" cy="14" r="2" fill="#3d2b1f"/>
+                    <rect x="10" y="40" width="6" height="6" fill="#3d2b1f"/>
+                    <rect x="20" y="40" width="6" height="6" fill="#3d2b1f"/>
+                </svg>`;
+            layer.appendChild(sprite);
+            return sprite;
+        }
+
+        // 每波最多兩句，保留原本的收款及缺貨提示。
+        const speaker = customers.find(c => !c.portions) ?? customers[customers.length - 1];
+        function customerLine(customer) {
+            if (!customer.portions) return '😢 來晚一步！';
+            if (customer.pickup) return '⚡ 好快就拿到了！';
+            if (customer.index >= 7) return roundNumber % 2 ? '😋 趁熱吃！' : '🍗 下次還要來！';
+            if (unitPrice >= 85) return '😳 我的零用錢…';
+            if (unitPrice <= 58) return '😍 這麼便宜！';
+            if (weather === 'rain') return upgrades.has('canopy') ? '☔ 棚下好暖！' : '🌧️ 趁熱吃！';
+            if (upgrades.has('spice') && customer.index === 0) return '🤩 胡椒好香！';
+            return ['😋 好酥喔！','🍗 我要加辣！','😄 幫同學帶一份！','🎵 邊逛邊吃！'][(roundNumber + customer.index) % 4];
+        }
+        function serve(customer) {
+            customer.arrived = true;
+            if (customer === speaker || (customer.index === 0 && speaker.index >= 7)) {
+                const thought = document.createElement('span');
+                thought.className = 'customer-thought';
+                thought.textContent = customerLine(customer);
+                customer.sprite.append(thought);
+                customer.sprite.style.zIndex = '1';
+            }
+            const bubble = customer.sprite.firstElementChild;
+            bubble.style.opacity = '1';
+            if (customer.portions > 0) {
+                stockLeft -= customer.portions;
+                onStockChange(stockLeft);
+                bubble.textContent = customer.pickup ? `快取 ${customer.portions} 份` : `+${money(customer.portions * unitPrice)}`;
+                bubble.style.background = '#d8f3dc';
+                bubble.style.color = '#1b4332';
+            } else {
+                bubble.textContent = stockLeft === 0 ? '賣完了' : '沒買到';
+                bubble.style.background = '#ffe5ec';
+                bubble.style.color = '#a4133c';
+            }
+        }
+
+        function frame(now) {
+            frameId = null;
+            if (lastTime !== null) elapsed += Math.min(now - lastTime, 75) * pace;
+            lastTime = now;
+
+            for (const customer of customers) {
+                const age = elapsed - customer.delay;
+                if (customer.done || age < 0) continue;
+
+                customer.sprite ??= createSprite(customer.index);
+                if (age >= customer.enter && !customer.arrived) serve(customer);
+                const departure = age - customer.enter - 450;
+                if (departure >= customer.leave) {
+                    customer.sprite.remove();
+                    customer.done = true;
+                    continue;
+                }
+
+                let x = customer.target;
+                if (age < customer.enter) x = customer.start + (customer.target - customer.start) * (age / customer.enter);
+                else if (departure > 0) x = customer.target + (customer.end - customer.target) * (departure / customer.leave);
+                const walking = age < customer.enter || departure > 0;
+                customer.sprite.style.left = `${x / width * 100}%`;
+                customer.sprite.style.bottom = `${12 + (walking ? Math.abs(Math.sin(x * 0.15)) * 4 : 0)}px`;
+            }
+
+            if (elapsed >= stopTime) {
+                stopped = true;
+                layer.replaceChildren();
+                onComplete();
+            } else {
+                frameId = requestAnimationFrame(frame);
+            }
+        }
+
+        function pause() {
+            if (frameId !== null) cancelAnimationFrame(frameId);
+            frameId = null;
+        }
+
+        return {
+            resume() {
+                if (stopped || frameId !== null) return;
+                lastTime = null;
+                frameId = requestAnimationFrame(frame);
+            },
+            pause,
+            cancel() {
+                pause();
+                stopped = true;
+                layer.replaceChildren();
+            }
+        };
+    }
+
+    // 結束本回合模擬並更新統計與顯示報表
+    function finishRoundSimulation() {
+        const data = state.currentRoundData;
+        if (!data) return;
+        state.currentRoundData = null;
+        setRainEffect(false);
+
+        // 更新資金與人氣
+        state.money += data.revenue;
+        const oldPop = state.popularity;
+        state.popularity = Math.min(100, Math.max(0, state.popularity + data.popDelta));
+        const actualPopDiff = state.popularity - oldPop;
+
+        if (data.revenue > 0) {
+            showFloatingText('stat-money-box', `+$${data.revenue}`, '#16a34a');
+        }
+        if (actualPopDiff !== 0) {
+            showFloatingText('stat-pop-box', `${actualPopDiff > 0 ? '+' : ''}${actualPopDiff}`, actualPopDiff > 0 ? '#16a34a' : '#dc2626');
+        }
+
+        // 更新累計數據 (注意：進貨與宣傳成本已在 startRound 計入 totalCost，此處補上事件額外花費即可)
+        state.stats.totalRevenue += data.revenue;
+        state.stats.totalCost += data.extraCost || 0;
+        state.stats.totalCustomers += data.customers;
+        state.stats.totalWasted += data.wasted;
+        recordRound(data);
+
+        document.getElementById('status-ticker').textContent = '📊 營業時段結束，請檢視結算報表';
+
+        // 填入報表視窗
+        el('report-title').textContent = `🧾 ${hourLabel(state.round - 1)}–${hourLabel(state.round)} 營業小票`;
+
+        const eventSummaryEl = document.getElementById('report-event-summary');
+        if (data.note) {
+            eventSummaryEl.style.display = 'block';
+            eventSummaryEl.textContent = `📌 活動與事件：${data.note}`;
+        } else {
+            eventSummaryEl.style.display = 'none';
+        }
+
+        document.getElementById('rep-customers').textContent = `${data.customers} 人`;
+        document.getElementById('rep-sold').textContent = `${data.sold} 份`;
+        document.getElementById('rep-wasted').textContent = `${data.wasted} 份 (已報廢)`;
+        el('rep-revenue').textContent = `${data.revenue > 0 ? '+' : ''}${money(data.revenue)}`;
+        el('rep-stock-cost').textContent = money(-data.stockCost);
+        el('rep-promo-cost').textContent = money(-data.promoCost);
+        el('rep-extra-cost').textContent = money(-data.extraCost);
+        el('rep-upgrade-cost').textContent = money(-data.upgradeSpend);
+        for (const [id, value] of [['rep-net', data.net], ['rep-cash-change', data.net - data.upgradeSpend]]) {
+            el(id).textContent = `${value > 0 ? '+' : ''}${money(value)}`;
+            el(id).className = value >= 0 ? 'text-pos' : 'text-neg';
+        }
+
+        const level = popularityLevel(state.popularity);
+        el('pop-result').textContent = `人氣 ${oldPop} → ${state.popularity}（${actualPopDiff > 0 ? '+' : ''}${actualPopDiff}）`;
+        el('pop-stage').textContent = (actualPopDiff > 0 && level !== popularityLevel(oldPop) ? '升級！' : '') + level;
+        const parts = Object.entries(data.reputation).filter(([,value]) => value)
+            .map(([source,value]) => source + (value > 0 ? ' +' : ' ') + value);
+        if (data.popDelta !== actualPopDiff) parts.push(state.popularity === 100 ? '已達上限 100' : '最低為 0');
+        el('pop-details').textContent = parts.join(' · ') || '本回合人氣維持不變';
+        const fill = el('pop-fill');
+        fill.style.width = state.popularity + '%';
+        document.getElementById('rep-total-money').textContent = `$${state.money.toLocaleString()}`;
+        const actualWeather = data.weather === 'rain' ? '下雨' : '未下雨';
+        el('report-plan-summary').textContent = `實際天氣：${actualWeather}。` + (data.skipped
+            ? '本回合未備貨，略過營業。'
+            : `未下雨時原預估 ${data.forecast}，實際來店 ${data.customers} 人。實售單價 ${money(data.effectivePrice)}，${data.promoName}。` +
+                (data.sampled > 0 ? `另有 ${data.sampled} 份用於試吃。` : '') +
+                (data.wasted > 0 ? `報廢食材成本 ${money(data.wasted * data.unitCost)}，已列入進貨成本。` : ''));
+
+        const nextBtn = document.getElementById('btn-next-round');
+        nextBtn.textContent = state.round >= MAX_ROUNDS ? '查看校慶最終總結 🏆' : '進入下一時段 ➡️';
+
+        updateUI();
+        const soldOut = data.sold > 0 && data.wasted === 0;
+        showStallStock(0, soldOut ? 'selling' : 'closed');
+        const portrait = el('report-vendor');
+        const mood = data.net < 0 ? 'sad' : soldOut ? 'cheer' : data.net > 0 ? 'wink' : null;
+        if (mood) portrait.dataset.mood = mood;
+        else delete portrait.dataset.mood;
+        portrait.setAttribute('aria-label', ({sad:'營業虧損，安澤難過', cheer:'完售，安澤歡呼', wink:'有賺錢，安澤眨眼'})[mood] || '安澤微笑');
+        showOverlay('modal-report');
+        el('modal-report').querySelector('.modal-box').scrollTop = 0;
+        if (!reducedMotion.matches && actualPopDiff) {
+            fill.animate({width: [oldPop + '%', state.popularity + '%']}, {duration: 780, easing: 'ease-out'});
+        }
+    }
+
+    // 關閉報表並進入下一回合或結算畫面
+    function closeReportAndNext() {
+        if (!el('modal-report').classList.contains('show')) return;
+        dismissOverlay('modal-report');
+        clearGreeting();
+
+        if (state.round >= MAX_ROUNDS) {
+            showGameOverModal();
+            return;
+        }
+
+        // 進入下一回合重置單回合選項
+        state.round += 1;
+        state.promoId = null;
+        state.upgradeSpend = 0;
+        state.isSimulating = false;
+        updatePeriodStrip();
+
+        state.stockToBuy = Math.min(state.stockToBuy, getStockLimit());
+
+        document.getElementById('status-ticker').textContent = '📢 準備階段：請設定本時段進貨與售價';
+        el('ui-shop-message').textContent = '';
+        updateUI();
+        el('btn-start-round').focus({preventScroll: true});
+    }
+
+    function getRank(profit) {
+        return Object.keys(RANK_FLOORS).reverse().find((rank) => profit >= RANK_FLOORS[rank])
+            ?? (profit >= 0 ? 'B' : 'C');
+    }
+
+    function recordRound(data) {
+        state.rounds.push({
+            stock: state.stockToBuy,
+            price: state.price,
+            salePrice: data.effectivePrice,
+            promoName: data.promoName,
+            promoCost: data.promoCost,
+            upgrades: [...state.upgrades],
+            weather: data.weather,
+            choice: data.choiceTitle,
+            note: data.note,
+            customers: data.customers,
+            sold: data.sold,
+            wasted: data.wasted,
+            cashChange: data.net - data.upgradeSpend,
+            balance: state.money,
+            popularity: state.popularity
+        });
+
+        if (state.rounds.length !== MAX_ROUNDS) return;
+
+        const completedAt = Date.now();
+        const profit = state.money - INITIAL_MONEY;
+        const run = {
+            challengeCode,
+            id: `${completedAt}-${Math.random().toString(36).slice(2)}`,
+            name: DEFAULT_TEAM,
+            completedAt,
+            profit,
+            rank: getRank(profit),
+            wasted: state.stats.totalWasted,
+            rounds: state.rounds
+        };
+        state.completedRun = run;
+        archive = readArchive();
+        state.newTitles = earnedTitles(run).filter(id => !archive.titles.includes(id));
+        saveRun(run);
+    }
+
+    function validRun(run) {
+        if (!run || typeof run.id !== 'string' || typeof run.name !== 'string' ||
+            !Number.isSafeInteger(run.completedAt) || !Number.isSafeInteger(run.profit) ||
+            !Number.isSafeInteger(run.wasted) || !['B', 'C', ...Object.keys(RANK_FLOORS)].includes(run.rank) ||
+            !Array.isArray(run.rounds) || run.rounds.length !== MAX_ROUNDS) return false;
+
+        const counts = ['stock', 'price', 'salePrice', 'promoCost', 'sold', 'wasted', 'cashChange', 'balance', 'popularity'];
+        const labels = ['promoName', 'choice', 'note'];
+        return run.rounds.every((round) => round &&
+            counts.every((key) => Number.isSafeInteger(round[key])) &&
+            (round.customers === undefined || (Number.isSafeInteger(round.customers) && round.customers >= round.sold)) &&
+            labels.every((key) => typeof round[key] === 'string') &&
+            ['dry', 'rain'].includes(round.weather) &&
+            Array.isArray(round.upgrades) && round.upgrades.every((id) => Object.hasOwn(UPGRADES, id)));
+    }
+
+    function rankedScores(runs) {
+        const unique = [...new Map(runs.map((run) => [run.id, run])).values()];
+        return unique.sort((left, right) => right.profit - left.profit || left.wasted - right.wasted ||
+            left.completedAt - right.completedAt).slice(0, SCORE_LIMIT);
+    }
+
+    function readArchive() {
+        if (!canSaveArchive) return archive;
+        let raw;
+        try {
+            raw = localStorage.getItem(LEADERBOARD_KEY);
+        } catch {
+            canSaveArchive = false;
+            return archive;
+        }
+
+        let saved;
+        try {
+            saved = JSON.parse(raw);
+        } catch {
+            saved = null;
+        }
+        const scores = rankedScores(Array.isArray(saved?.scores) ? saved.scores.filter(validRun) : []);
+        const latest = validRun(saved?.latest) ? saved.latest : null;
+        const titles = new Set(Array.isArray(saved?.titles) ? saved.titles.filter(id => Object.hasOwn(TITLES, id)) : []);
+        for (const run of [...scores, latest]) {
+            if (run) earnedTitles(run).forEach(id => titles.add(id));
+        }
+        return { scores, latest, titles: [...titles] };
+    }
+
+    function saveRun(run) {
+        const stored = readArchive();
+        const latest = stored.latest ?? archive.latest;
+        archive = {
+            titles: [...new Set([...stored.titles, ...archive.titles, ...earnedTitles(run)])],
+            scores: rankedScores([...stored.scores, run]),
+            latest: !latest || latest.id === run.id || latest.completedAt <= run.completedAt ? run : latest
+        };
+
+        if (!canSaveArchive) return;
+        try {
+            localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(archive));
+        } catch {
+            canSaveArchive = false;
+        }
+    }
+
+    function renderLeaderboard() {
+        archive = readArchive();
+        el('leaderboard-empty').hidden = archive.scores.length > 0;
+        el('btn-replay-latest').disabled = !archive.latest;
+        el('btn-clear-records').disabled = !archive.latest && !archive.scores.length && !archive.titles.length;
+        el('leaderboard-storage').textContent = canSaveArchive
+            ? '成績儲存在這個瀏覽器。前 10 名及最近一局可重播。'
+            : '此預覽無法寫入瀏覽器儲存，成績只保留到這個頁面關閉。';
+        const rows = archive.scores.map((run, index) => {
+            const row = document.createElement('li');
+            row.innerHTML = '<span class="score-place"></span><div class="score-owner"><strong></strong><small class="shop-note"></small></div>' +
+                '<span class="score-money"></span><button class="small-button" type="button">重播</button>';
+            const [place, owner, profit, button] = row.children;
+            place.textContent = '#' + (index + 1);
+            owner.firstElementChild.textContent = run.name;
+            owner.lastElementChild.textContent = `${run.rank} 級 · ${TITLES[earnedTitles(run)[0]].name} · 報廢 ${run.wasted} 份` + challengeLabel(run);
+            profit.textContent = money(run.profit);
+            profit.classList.add(run.profit < 0 ? 'text-neg' : 'text-pos');
+            button.setAttribute('aria-label', `重播第 ${index + 1} 名，${run.name}`);
+            button.addEventListener('click', () => openReplay(run));
+            return row;
+        });
+        el('leaderboard-rows').replaceChildren(...rows);
+    }
+
+    function openLeaderboard() {
+        renderLeaderboard();
+        el('leaderboard-dialog').showModal();
+    }
+
+    function clearRecords() {
+        const empty = { scores: [], latest: null, titles: [] };
+        try {
+            localStorage.removeItem(LEADERBOARD_KEY);
+            canSaveArchive = true;
+        } catch {
+            canSaveArchive = false;
+        }
+        archive = empty;
+        if (state.completedRun) {
+            state.completedRun = null;
+            state.newTitles = [];
+            el('leaderboard-name').value = '';
+            updateEndRecord();
+            el('new-titles').textContent = '';
+            el('end-style').textContent = '';
+            el('btn-end-titles').textContent = '稱號牆 ' + empty.titles.length + ' / ' + titleTotal;
+            el('end-record-status').textContent = '本局紀錄已清除。';
+        }
+        replay.run = null;
+        el('clear-dialog').close();
+        renderLeaderboard();
+        el('leaderboard-empty').textContent = canSaveArchive
+            ? '已清除所有成績與重播，稱號牆及全制霸進度已重設。'
+            : '僅清除本頁紀錄。瀏覽器無法更新儲存空間，重新整理後舊紀錄可能再次出現。';
+    }
+
+    function updateEndRecord() {
+        const run = state.completedRun;
+        el('leaderboard-name-form').hidden = !run;
+        el('btn-end-replay').disabled = !run;
+        if (!run) {
+            el('end-record-status').textContent = '';
+            return;
+        }
+
+        el('leaderboard-name').value = run.name === DEFAULT_TEAM ? '' : run.name;
+        const place = archive.scores.findIndex((score) => score.id === run.id) + 1;
+        const result = place ? `本局排行第 ${place} 名。` : '本局已收錄為最近一局。';
+        el('end-record-status').textContent = result + (canSaveArchive ? '' : '紀錄只保留在本次開啟期間。');
+    }
+
+    function saveTeamName(event) {
+        event.preventDefault();
+        if (!state.completedRun) return;
+        const name = el('leaderboard-name').value.trim().replace(/\s+/g, ' ').slice(0, 18);
+        state.completedRun = { ...state.completedRun, name: name || DEFAULT_TEAM };
+        saveRun(state.completedRun);
+        updateEndRecord();
+        el('end-record-status').textContent += ' 隊名已更新。';
+    }
+
+    function openReplay(run) {
+        if (!run) return;
+        clearReplayRound();
+        replay = { run, step: 0, animation: null, timer: null, playing: !reducedMotion.matches, finished: false };
+        const date = new Date(run.completedAt).toLocaleString('zh-TW', {
+            month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        el('replay-summary').textContent = `${run.name} · ${run.rank} 級 · 淨利 ${money(run.profit)} · ${date}` + challengeLabel(run);
+
+        // 複製場景以套用不同回合的設備。重播只改自己的畫面。
+        const art = el('stall-art').cloneNode(true);
+        art.removeAttribute('id');
+        art.querySelectorAll('[id]').forEach((part) => part.removeAttribute('id'));
+        el('replay-stall').replaceChildren(art);
+        el('replay-dialog').showModal();
+        renderReplayRound();
+    }
+
+    function clearReplayRound() {
+        if (replay.timer !== null) clearTimeout(replay.timer);
+        replay.timer = null;
+        replay.animation?.cancel();
+        replay.animation = null;
+    }
+
+    function renderReplayRound() {
+        clearReplayRound();
+        replay.finished = false;
+        const { run, step } = replay;
+        const round = run.rounds[step];
+        el('replay-scene').dataset.hour = step;
+        const installed = new Set(round.upgrades);
+        const stall = el('replay-stall');
+        const availableStock = round.sold + round.wasted;
+        const weather = round.weather === 'rain' ? '🌧️ 雨天' : '☀️ 未下雨';
+        const skipped = round.stock === 0;
+
+        renderStallEquipment(stall, installed);
+        stall.querySelector('[data-stall-price]').textContent = money(round.salePrice);
+        showStallStock(availableStock, skipped ? 'closed' : 'selling', stall);
+        setRainEffect(round.weather === 'rain', el('replay-weather'));
+        el('replay-step').textContent = `第 ${step + 1}/${run.rounds.length} 回合 · ${hourLabel(step)}–${hourLabel(step + 1)} ${PERIODS[step].name}`;
+        el('replay-scene-status').textContent = weather + (skipped ? ' · 本回合未營業' : ' · 營業中');
+        const note = [round.choice ? `選擇：${round.choice}。` : '', round.note].filter(Boolean).join(' ');
+        el('replay-event').hidden = !note;
+        el('replay-event').textContent = note;
+
+        replay.animation = animateCustomers({
+            stage: el('replay-scene'),
+            layer: el('replay-customers'),
+            pickupWindow: installed.has('service') && LUNCH_ROUNDS.includes(step + 1)
+                ? stall.querySelector('[data-stall-upgrade="service"]') : null,
+            totalCustomers: round.customers ?? round.sold,
+            soldCount: round.sold,
+            availableStock,
+            unitPrice: round.salePrice,
+            weather: round.weather, upgrades: installed, roundNumber: step + 1,
+            pace: 1.3,
+            onStockChange: (remaining) => showStallStock(remaining, 'selling', stall),
+            onComplete() {
+                replay.animation = null;
+                replay.finished = true;
+                if (!skipped) {
+                    el('replay-scene-status').textContent = `${weather} · 售出 ${round.sold} 份 · 報廢 ${round.wasted} 份`;
+                }
+                if (step === run.rounds.length - 1) replay.playing = false;
+                if (replay.playing) goToNextReplayRound();
+                updateReplayControls();
+            }
+        });
+
+        if (replay.playing) replay.animation.resume();
+        updateReplayControls();
+    }
+
+    function goToNextReplayRound() {
+        replay.timer = setTimeout(() => {
+            replay.step++;
+            renderReplayRound();
+        }, 950);
+    }
+
+    function updateReplayControls() {
+        const atEnd = replay.step === replay.run.rounds.length - 1;
+        el('replay-prev').disabled = replay.step === 0;
+        el('replay-next').disabled = atEnd;
+        el('replay-play').textContent = replay.playing ? '暫停' : (atEnd && replay.finished ? '從頭播放' : '播放');
+        el('replay-scene').toggleAttribute('data-paused', !replay.playing);
+    }
+
+    function stepReplay(change) {
+        if (!replay.run) return;
+        replay.step = clamp(replay.step + change, 0, replay.run.rounds.length - 1);
+        renderReplayRound();
+    }
+
+    function toggleReplay() {
+        if (!replay.run) return;
+
+        replay.playing = !replay.playing;
+        if (!replay.playing) {
+            if (replay.timer !== null) clearTimeout(replay.timer);
+            replay.timer = null;
+            replay.animation?.pause();
+        } else if (replay.finished) {
+            if (replay.step === replay.run.rounds.length - 1) {
+                replay.step = 0;
+                renderReplayRound();
+                return;
+            }
+            goToNextReplayRound();
+        } else {
+            replay.animation?.resume();
+        }
+        updateReplayControls();
+    }
+
+    // 顯示第 6 回合結束後的最終結算畫面
+    function challengeLabel(run) {
+        return run.challengeCode ? ' · 挑戰碼 ' + run.challengeCode : '';
+    }
+
+    const TITLES = {
+        rookie: { name: '🌱 見習攤主', hint: '如果一整天都沒有客人買到雞排呢？', rule: '完成六回合，總銷量為 0。' },
+        rain: { name: '🌧️ 逆境王者', hint: '多雨的校慶也有機會拿高分，試試挑戰碼 2026。', rule: '至少四個回合冒雨營業，最終取得 S 級以上。' },
+        crown: { name: '👑 雞排之神', hint: '挑戰淨利的最高評級。', rule: '取得 SSS 級。' },
+        green: { name: '🌱 零浪費達人', hint: '每小時平均賣出至少二十份，還要讓報廢欄乾乾淨淨。', rule: '累計售出至少 120 份，整局零報廢。' },
+        exact: { name: '🎯 精算大師', hint: '讓可售份數貼近實際來客數，多成功幾回合。', rule: '至少四回合有成交，且可售份數與來客數相差不超過 3。' },
+        gear: { name: '🛠️ 設備狂人', hint: '試試裝上超過一半的升級。', rule: '有成交並購買至少六項升級。' },
+        luxury: { name: '💎 精品雞排店', hint: '定位高價市場，留意實際成交均價。', rule: '每份雞排平均實收至少 $85。' },
+        kind: { name: '🤝 佛心老闆', hint: '讓同學花得少，收攤時還有好口碑。', rule: '有成交、平均實收不超過 $60，且最終人氣至少 75。' },
+        ads: { name: '📣 行銷鬼才', hint: '讓宣傳從開幕持續到最後一小時。', rule: '有成交且六回合都付費宣傳。' },
+        chef: { name: '🍗 校慶掌勺手', hint: '完成一整天的擺攤，別忘記做成第一筆生意。', rule: '完成六回合並售出至少一份雞排。' }
+    };
+    const titleTotal = Object.keys(TITLES).length;
+
+    function earnedTitles(run) {
+        const rounds = run.rounds;
+        const active = rounds.filter(r => r.stock > 0);
+        const sold = rounds.reduce((sum, r) => sum + r.sold, 0);
+        const rainy = active.filter(r => r.weather === 'rain').length;
+        const last = rounds[rounds.length - 1];
+        const average = sold ? rounds.reduce((sum, r) => sum + r.sold * r.salePrice, 0) / sold : 0;
+        const precise = active.filter(r => r.sold && Math.abs(r.customers - r.sold - r.wasted) <= 3).length;
+        if (!sold) return ['rookie'];
+        const earned = [];
+        if (rainy >= 4 && run.profit >= RANK_FLOORS.S) earned.push('rain');
+        if (run.rank === 'SSS') earned.push('crown');
+        if (!run.wasted && sold >= 120) earned.push('green');
+        if (precise >= 4) earned.push('exact');
+        if (last.upgrades.length >= 6) earned.push('gear');
+        if (average >= 85) earned.push('luxury');
+        if (average <= 60 && last.popularity >= 75) earned.push('kind');
+        if (rounds.every(r => r.promoCost > 0)) earned.push('ads');
+        return [...earned, 'chef'];
+    }
+
+    function openTitleWall() {
+        archive = readArchive();
+        const count = archive.titles.length;
+        const complete = count === titleTotal;
+        el('title-count').classList.toggle('complete', complete);
+        el('title-count').textContent = (complete ? '🏆 校慶全制霸！' : '已解鎖 ') + count + ' / ' + titleTotal;
+        el('title-progress').max = titleTotal;
+        el('title-progress').value = count;
+        el('title-storage').textContent = canSaveArchive
+            ? '同一瀏覽器的所有隊伍共用這面牆。重新挑戰或掉出排行榜都會保留稱號。'
+            : '瀏覽器無法儲存，目前的收集進度只保留到關閉頁面。';
+        el('title-grid').replaceChildren(...Object.entries(TITLES).map(([id, title], i) => {
+            const unlocked = archive.titles.includes(id);
+            const tile = document.createElement('details');
+            tile.className = 'title-tile' + (unlocked ? ' earned' : '');
+            const summary = document.createElement('summary');
+            const tag = document.createElement('small');
+            tag.textContent = unlocked ? '已解鎖' : '看線索';
+            summary.append(tag, unlocked ? title.name : '🔒 神祕稱號 ' + String(i + 1).padStart(2, '0'));
+            const note = document.createElement('p');
+            note.textContent = unlocked ? title.rule : title.hint;
+            tile.append(summary, note);
+            if (!unlocked) {
+                const rule = document.createElement('p');
+                rule.textContent = '解鎖條件：' + title.rule;
+                rule.hidden = true;
+                tile.append(rule);
+                tile.style.cursor = 'pointer';
+                tile.addEventListener('click', event => {
+                    event.preventDefault();
+                    if (!tile.open) {
+                        tile.open = true;
+                        tag.textContent = '看解鎖條件';
+                    } else if (rule.hidden) {
+                        rule.hidden = false;
+                        tag.textContent = '收合';
+                    } else {
+                        tile.open = false;
+                        rule.hidden = true;
+                        tag.textContent = '看線索';
+                    }
+                });
+            }
+            return tile;
+        }));
+        el('title-wall').showModal();
+    }
+
+    function showGameOverModal() {
+        el('end-pop').textContent = popularityLevel(state.popularity) + '｜人氣 ' +
+            [INITIAL_POPULARITY, ...state.rounds.map(r => r.popularity)].join(' → ');
+        const main = TITLES[earnedTitles(state.completedRun)[0]];
+        el('end-style').textContent = main.name + '｜' + main.rule + challengeLabel(state.completedRun);
+        const count = archive.titles.length;
+        const names = state.newTitles.map(id => TITLES[id].name);
+        el('new-titles').textContent = (count === titleTotal ? '🏆 校慶全制霸！ ' : '') +
+            (names.length ? '本局新解鎖　' + names.join('、') : '本局沒有新稱號，看看牆上的線索吧！');
+        el('btn-end-titles').textContent = '稱號牆 ' + count + ' / ' + titleTotal;
+        const finalNetProfit = state.money - INITIAL_MONEY;
+        const { totalRevenue, totalCost, totalCustomers, totalWasted } = state.stats;
+
+        document.getElementById('end-revenue').textContent = `$${totalRevenue.toLocaleString()}`;
+        document.getElementById('end-cost').textContent = `$${totalCost.toLocaleString()}`;
+        document.getElementById('end-customers').textContent = `${totalCustomers} 人`;
+        document.getElementById('end-wasted').textContent = `${totalWasted} 份`;
+
+        const netEl = document.getElementById('end-net-profit');
+        netEl.textContent = `${finalNetProfit >= 0 ? '+' : ''}$${finalNetProfit.toLocaleString()}`;
+        netEl.className = finalNetProfit >= PROFIT_GOAL ? 'text-pos' : (finalNetProfit >= 0 ? '' : 'text-neg');
+
+        // 經營評價判定
+        const rankTitle = document.getElementById('end-rank-title');
+        const rankComment = document.getElementById('end-rank-comment');
+        const rank = getRank(finalNetProfit);
+
+        el('end-rank-thresholds').textContent = '淨利門檻　B $0 · ' +
+            Object.entries(RANK_FLOORS).map(([rank, floor]) => `${rank} ${money(floor)}`).join(' · ');
+
+        if (rank === 'SSS') {
+            rankTitle.textContent = '👑 SSS級 石榴國中傳奇雞排王';
+            rankComment.textContent = '達成最高經營評價，為班上賺進了額外的班費！';
+        } else if (rank === 'S') {
+            rankTitle.textContent = '🌟 S級 安澤爆汁雞排大亨';
+            rankComment.textContent = `達成 S 級！離 SSS 級還差 ${money(RANK_FLOORS.SSS - finalNetProfit)}。`;
+        } else if (rank === 'A') {
+            rankTitle.textContent = '👍 A級 校慶人氣攤位店長';
+            rankComment.textContent = `已達基本班費目標。離 S 級還差 ${money(RANK_FLOORS.S - finalNetProfit)}。`;
+        } else if (rank === 'B') {
+            rankTitle.textContent = '😅 B級 平安回本小攤販';
+            rankComment.textContent = finalNetProfit >= PROFIT_GOAL
+                ? `已達基本班費目標。離 A 級還差 ${money(RANK_FLOORS.A - finalNetProfit)}。`
+                : `已回本。離基本班費目標還差 ${money(PROFIT_GOAL - finalNetProfit)}。`;
+        } else {
+            rankTitle.textContent = '💸 C級 慘遭滑鐵盧的見習生';
+            rankComment.textContent = '哎呀，班費虧損啦！是不是定價太高嚇跑客人，或是進貨太多全部報廢了呢？再試一次吧！';
+        }
+
+        updateEndRecord();
+        showOverlay('modal-gameover');
+    }
+
+    function showOverlay(id) {
+        const overlay = el(id);
+        overlay.classList.add('show');
+        el('game-container').inert = true;
+        overlay.querySelector('button:not(:disabled)').focus();
+    }
+
+    function dismissOverlay(id) {
+        el(id).classList.remove('show');
+        el('game-container').inert = false;
+    }
+
+    // 重新遊玩：完全重置所有狀態
+    function resetGame() {
+        clearGreeting();
+        lastGreeting = -Infinity;
+        recentLines.length = 0;
+        dismissOverlay('modal-gameover');
+        el('ui-shop-message').textContent = '';
+        document.querySelectorAll('.floating-text').forEach((label) => label.remove());
+        document.getElementById('customers-layer').innerHTML = '';
+        setRainEffect(false);
+        initState();
+        document.getElementById('status-ticker').textContent = '📢 準備階段：請設定本時段進貨與售價';
+        updateUI();
+        el('btn-start-round').focus({preventScroll: true});
+    }
+
+    async function toggleFullscreen() {
+        el('fullscreen-status').textContent = '';
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            } else {
+                await document.documentElement.requestFullscreen();
+            }
+        } catch {
+            el('fullscreen-status').textContent = '無法從此預覽切換全螢幕，可使用瀏覽器的全螢幕功能。';
+        }
+    }
+
+    // 視窗載入完成後啟動遊戲
+    window.onload = function() {
+        initState();
+        el('btn-challenge').addEventListener('click', () => {
+            el('challenge-code').value = challengeCode;
+            el('challenge-dialog').showModal();
+            el('challenge-code').select();
+        });
+        el('challenge-form').addEventListener('submit', event => {
+            event.preventDefault();
+            setChallenge(el('challenge-code').value);
+        });
+        el('btn-random').addEventListener('click', () => setChallenge(''));
+        el('greet-vendor').addEventListener('click', greetVendor);
+        const portrait = el('shopkeeper').cloneNode(true);
+        portrait.removeAttribute('id');
+        portrait.querySelectorAll('[id]').forEach(part => part.removeAttribute('id'));
+        el('report-vendor').append(portrait);
+        archive = readArchive();
+        el('btn-titles').addEventListener('click', openTitleWall);
+        el('btn-end-titles').addEventListener('click', openTitleWall);
+        el('btn-leaderboard').addEventListener('click', openLeaderboard);
+        el('btn-end-leaderboard').addEventListener('click', openLeaderboard);
+        el('btn-end-replay').addEventListener('click', () => openReplay(state.completedRun));
+        el('btn-replay-latest').addEventListener('click', () => openReplay(archive.latest));
+        el('btn-clear-records').addEventListener('click', () => {
+            el('clear-dialog').showModal();
+        });
+        el('cancel-clear').addEventListener('click', () => el('clear-dialog').close());
+        el('confirm-clear').addEventListener('click', clearRecords);
+        el('leaderboard-name-form').addEventListener('submit', saveTeamName);
+        el('replay-prev').addEventListener('click', () => stepReplay(-1));
+        el('replay-next').addEventListener('click', () => stepReplay(1));
+        el('replay-play').addEventListener('click', toggleReplay);
+        el('replay-dialog').addEventListener('close', () => {
+            if (el('replay-dialog').open) return;
+            clearReplayRound();
+            setRainEffect(false, el('replay-weather'));
+            replay.playing = false;
+            replay.run = null;
+        });
+        el('btn-schedule').addEventListener('click', () => showPeriodMenu(false));
+        el('btn-weather').addEventListener('click', () => showPeriodMenu(true));
+        el('btn-fullscreen').addEventListener('click', toggleFullscreen);
+        document.addEventListener('fullscreenchange', () => {
+            el('fullscreen-status').textContent = '';
+            el('btn-fullscreen').textContent = document.fullscreenElement ? '退出全螢幕' : '全螢幕';
+        });
+        buildShopOptions('promo-options', PROMOTIONS, choosePromo);
+        buildShopOptions('upgrade-options', UPGRADES, buyUpgrade);
+        el('btn-promo').addEventListener('click', () => {
+            updateShop();
+            el('promo-dialog').showModal();
+        });
+        el('btn-upgrades').addEventListener('click', () => {
+            el('upgrade-message').textContent = '';
+            updateShop();
+            el('upgrade-dialog').showModal();
+        });
+        el('cancel-promo').addEventListener('click', () => choosePromo(null));
+        el('btn-fill-stock').addEventListener('click', () => {
+            adjustStock(calculateDemand(forecastPlan(makeRoundPlan())) - state.stockToBuy);
+        });
+        el('btn-clear-stock').addEventListener('click', () => adjustStock(-state.stockToBuy));
+        el('quick-round').checked = reducedMotion.matches;
+        updateUI();
+    };
+</script>
+</body>
+</html>
