@@ -31,5 +31,6 @@
 
 - [主簡報｜從想法到遊戲](https://andrewkotw.github.io/ai-vibe-coding-teaching/)
 - [AI 遊戲設計企劃單](https://andrewkotw.github.io/ai-vibe-coding-teaching/ai-game-design-form.html)
-- [石榴雞排大亨｜試玩](https://andrewkotw.github.io/ai-vibe-coding-teaching/code_artifact.html)
+- [石榴雞排大亨｜原版試玩](https://andrewkotw.github.io/ai-vibe-coding-teaching/code_artifact.html)
+- [石榴雞排大亨 1.3｜雞排2 試玩](https://andrewkotw.github.io/ai-vibe-coding-teaching/%E9%9B%9E%E6%8E%922.html)
 - [Vibe Coding 入門簡報](https://andrewkotw.github.io/ai-vibe-coding-teaching/Vibe-Coding-%E5%85%A5%E9%96%80%E7%B0%A1%E5%A0%B1.html)
