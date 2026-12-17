@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>石榴雞排大亨 1.5.1 — 我的校慶物語</title>
+    <title>石榴雞排大亨 1.6.3 — 校慶祭典</title>
     <style>
         /* 日系像素與復古掌機風格設計 */
         :root {
@@ -206,7 +206,7 @@
         }
         .festival-decor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
         .festival-decor svg { position: absolute; bottom: 31%; width: 19%; max-height: 45%; }
-        .festival-decor svg:last-child { right: 0; transform: scaleX(-1); }
+        .festival-decor svg:last-of-type { right: 0; transform: scaleX(-1); }
         .festival-decor svg:first-child { left: 0; }
         #festival-dialog, #share-dialog { width: min(480px, calc(100% - 36px)); }
         #festival-progress { display:block; width:100%; accent-color:#008575; margin:6px 0 0; }
@@ -1499,6 +1499,58 @@
         #game-menu label {display:flex;align-items:center;gap:8px;font-weight:bold;font-size:.9rem}
         #volume {flex:1;min-width:60px;accent-color:#087d70}
         @media(max-width:500px){#album-grid {grid-template-columns:1fr}}
+        /* Festival ticket and stage */
+        #debut {width:min(514px,93vw);padding:0;border:4px solid #422d20;border-radius:18px;background:#fff9e9;color:#412c21;max-height:90dvh;margin:auto;box-shadow:0 7px #422d20;overflow:auto}
+        #debut::backdrop {background:#24160fd9}
+        .opening-banner {position:relative;isolation:isolate;text-align:center;overflow:hidden;padding:18px 4px 21px;background:var(--theme);color:white}
+        .opening-banner:after {content:"";position:absolute;bottom:-6px;left:0;height:13px;width:100%;background:radial-gradient(circle,#fff9e9 5px,transparent 6px) 0 0/18px 13px}
+        .opening-banner small {font:bold 12px monospace;letter-spacing:2px;color:#fff3b8}
+        #debut-name {font-size:clamp(1.7rem,5vw,2.35rem);margin:5px 0;letter-spacing:.07em;text-shadow:0 3px #0004}
+        #debut-motto {font-size:.9rem;font-weight:700}
+        #debut-art svg {bottom:8px;width:22%;max-height:78%;filter:drop-shadow(0 3px 0 #0002)}
+        #debut-art {z-index:-1}
+        .ticket-page {padding:14px 21px 18px}
+        .theme-rules {list-style:none;padding:0;margin:0;font-size:.91rem;line-height:1.5}
+        .theme-rules li {display:grid;grid-template-columns:1.7rem 1fr;gap:7px;align-items:center;padding:8px 0}
+        .theme-rules li+li {border-top:1px dashed #d9c8ab}
+        .theme-rules b {color:var(--theme);display:block;letter-spacing:.04em}
+        .theme-rules span {font-size:1.25rem;text-align:center}
+        #debut-hint {font-size:.85rem;font-weight:bold;text-align:center;padding:10px 0;color:#64442e}
+        #debut-hint strong {display:inline-block;background:var(--theme);color:white;border-radius:5px;padding:2px 7px}
+        .debut-actions {display:flex;gap:9px;align-items:stretch;margin-top:5px}
+        #debut-start {background:var(--theme);color:white;font-size:1rem;flex:1;padding:10px}
+        #festival-rules {margin:8px 0;background:#f7efdc;border-radius:9px;padding:4px 10px;font-size:.85rem}
+        #festival-rules li {padding:5px 0}
+        #festival-rules b {display:inline;margin-right:7px}
+        #festival-rules span {font-size:1rem}
+        #theme-filter {font:inherit;font-size:.86rem;background:white;border:2px solid #573815;border-radius:6px;padding:4px;color:inherit}
+        #stage-area[data-theme="4"],#replay-scene[data-theme="4"] {background:radial-gradient(circle at 75% 18%,#fff5c5 0 12px,transparent 13px),linear-gradient(#252353,#7862ad 65%,#656185 65%,#49406a)}
+        [data-theme="4"] .customer-sprite:nth-child(even) svg,[data-theme="4"] .vip-guest .crew-body {opacity:.76;filter:drop-shadow(0 0 5px #b3fffc) hue-rotate(135deg)}
+        .theme-spark {position:absolute;left:16%;top:26%;font-size:1.3rem;opacity:.85}
+        .theme-spark.alt {left:81%;top:38%}
+        #modal-report .report-row[hidden] {display:none}
+        @media(prefers-reduced-motion:no-preference){
+            #debut.reveal .opening-banner {animation:ticket-in .48s ease-out}
+            #debut.reveal h2 {animation:ticket-in .55s .18s backwards}
+            #debut.reveal .theme-rules li {animation:ticket-in .42s calc(.44s + var(--i)*.21s) backwards}
+            #debut.reveal #debut-hint {animation:ticket-in .4s 1.1s backwards}
+            #festival-button.recalled {animation:point-theme .75s ease-in-out 2}
+            @keyframes point-theme {50%{box-shadow:0 0 0 5px #fff499;transform:scale(1.06)}}
+            @keyframes ticket-in {from{opacity:0;transform:translateY(12px) scale(.96)}}
+            .theme-spark {animation:float-theme 4s ease-in-out infinite alternate}
+            .theme-spark.alt {animation-delay:-2.2s}
+            [data-theme="1"] .theme-spark {animation:run-theme 5s linear infinite;top:60%}
+            [data-theme="2"] .theme-spark {animation:petal-theme 7s ease-in infinite}
+            [data-paused] .theme-spark {animation-play-state:paused}
+            @keyframes float-theme {to{transform:translate(32px,-16px) rotate(12deg)}}
+            @keyframes run-theme {from{left:108%}to{left:-8%}}
+            @keyframes petal-theme {from{transform:translate(40px,-90px)}to{transform:translate(-28px,120px);opacity:0}}
+        }
+        @media(max-width:480px),(max-height:620px){
+            .ticket-page{padding:8px 13px 13px}.opening-banner{padding:10px 0 16px}
+            .theme-rules li{padding:5px 0}.theme-rules{font-size:.84rem}
+            #debut-art svg{width:17%}#debut-hint{font-size:.76rem}
+        }
     </style>
 </head>
 <body>
@@ -1507,7 +1559,7 @@
     <!-- 頂部狀態欄 -->
     <header>
         <div class="game-title">
-            <button class="badge-school" type="button" id="festival-button" aria-haspopup="dialog" title="查看校慶主題任務">校慶任務</button>
+            <button class="badge-school" type="button" id="festival-button" aria-haspopup="dialog" title="查看祭典效果與任務">校慶任務</button>
             <h1><button id="edit-stall" type="button" aria-label="自訂攤位名稱、攤主造型與招牌顏色" aria-haspopup="dialog" title="自訂攤位">🍗 <span id="shop-title">安澤爆汁雞排</span><small>✏️</small></button></h1>
         </div>
         <div class="stats-bar">
@@ -1918,23 +1970,24 @@
 </dialog>
 
 <dialog class="shop-dialog" id="game-menu" aria-labelledby="game-menu-heading">
-    <div class="shop-header"><h2 id="game-menu-heading">🍗 我的校慶物語 · 1.5.1</h2><form method="dialog"><button class="small-button">返回</button></form></div>
+    <div class="shop-header"><h2 id="game-menu-heading">🍗 校慶祭典 · 1.6.3</h2><form method="dialog"><button class="small-button">返回</button></form></div>
     <div class="menu-links"><button class="small-button" id="btn-album">📖 故事圖鑑</button><button class="small-button" id="btn-titles">🏅 稱號牆</button><button class="small-button" id="btn-leaderboard">🏆 排行榜</button><button class="small-button" id="btn-challenge">教師挑戰碼</button><button class="small-button" id="menu-style">🎨 自訂攤位</button><button class="small-button" id="btn-fullscreen">全螢幕</button></div>
     <label>音效 <input id="volume" type="range" min="0" max="100" step="5"><output id="sound-level"></output></label>
-    <p class="shop-note">音量調至 0 即靜音。挑戰碼只能在第一回合設定。</p>
+    <p class="shop-note">音量調至 0 即靜音。請在第一回合購買設備前設定挑戰碼。</p>
 </dialog>
 <dialog class="shop-dialog" id="invite" aria-labelledby="invite-heading">
     <div class="shop-header"><h2 id="invite-heading">校慶邀約</h2><form method="dialog"><button class="small-button">返回</button></form></div>
     <p id="invite-copy"></p><p id="story-reminder"></p>
     <div id="route-options">
-        <button class="btn-choice" data-route="1"><strong id="route-1"></strong><small>11:00 迎接人潮，售出 40 份就有回頭客。</small></button>
-        <button class="btn-choice" data-route="2"><strong id="route-2"></strong><small>11:00 標價不超過 $65 並售出 20 份，爭取社團推薦。</small></button>
+        <button class="btn-choice" data-route="1"><strong id="route-1"></strong><small>第 3 輪迎接人潮，售出 40 份就有回頭客。</small></button>
+        <button class="btn-choice" data-route="2"><strong id="route-2"></strong><small>第 3 輪標價不超過 $65 並售出 20 份，爭取社團推薦。</small></button>
         <button class="btn-choice" data-route="0">這次先照原計畫營業</button>
     </div>
 </dialog>
 <dialog class="shop-dialog" id="album" aria-labelledby="album-heading">
     <div class="shop-header"><h2 id="album-heading">📖 故事圖鑑</h2><form method="dialog"><button class="small-button">返回</button></form></div>
     <strong id="album-count"></strong><p class="shop-note">每局記下一個結局。點開未解鎖的頁面查看線索。</p><div id="album-grid"></div>
+    <p class="shop-note" id="album-secret"></p>
 </dialog>
 <dialog class="shop-dialog" id="story-dialog" aria-labelledby="story-dialog-heading">
     <div class="shop-header"><h2 id="story-dialog-heading">校慶結局</h2><form method="dialog"><button class="small-button">返回</button></form></div>
@@ -1961,9 +2014,23 @@
     </form>
 </dialog>
 
+<dialog id="debut" aria-labelledby="debut-name" aria-describedby="debut-hint">
+    <div class="opening-banner">
+        <div class="festival-decor" id="debut-art" aria-hidden="true"></div>
+        <small id="debut-time"></small>
+        <h2 id="debut-name"></h2><p id="debut-motto"></p>
+    </div>
+    <div class="ticket-page">
+        <ul class="theme-rules" id="debut-rules"></ul>
+        <p id="debut-hint">開店後，隨時點左上角 <strong id="debut-badge"></strong> 重看效果</p>
+        <div class="debut-actions"><button class="small-button" id="debut-code">教師挑戰碼</button>
+        <button class="small-button" id="debut-start" autofocus>開始準備 →</button></div>
+    </div>
+</dialog>
 <dialog class="shop-dialog" id="festival-dialog" aria-labelledby="festival-heading">
     <div class="shop-header"><h2 id="festival-heading">校慶任務</h2>
         <form method="dialog"><button class="small-button" autofocus>返回</button></form></div>
+    <ul class="theme-rules" id="festival-rules"></ul>
     <div class="festival-row"><strong id="festival-award"></strong><b id="festival-count"></b></div>
     <p id="festival-description"></p>
     <progress id="festival-progress" aria-label="主題任務進度"></progress>
@@ -2001,6 +2068,7 @@
         <button class="small-button" id="btn-clear-records" type="button" aria-haspopup="dialog">清除所有紀錄</button>
     </div>
     <p class="score-empty" id="leaderboard-empty">完成一局後，成績會出現在這裡。</p>
+    <label>篩選前 10 名 <select id="theme-filter"><option value="">全部祭典</option></select></label>
     <ol class="score-list" id="leaderboard-rows"></ol>
 </dialog>
 
@@ -2040,7 +2108,7 @@
         <h2 id="schedule-title">📅 校慶時段表</h2>
         <form method="dialog"><button class="small-button" autofocus>返回攤位</button></form>
     </div>
-    <p class="shop-note">每個時段營業一小時，15:00 收攤。表演與午餐尖峰會影響人潮。</p>
+    <p class="shop-note">每個時段營業一小時，第 3、4 輪為用餐尖峰。</p>
     <ol class="period-list" id="schedule-list"></ol>
 </dialog>
 
@@ -2049,7 +2117,7 @@
         <h2 id="weather-title">🌦️ 天氣預報</h2>
         <form method="dialog"><button class="small-button" autofocus>返回攤位</button></form>
     </div>
-    <p class="shop-note">準備時，雲越多、天色越暗，降雨機率就越高。開店時揭曉實際天氣。下雨會減少客流，防雨棚可將雨天的客流跌幅減半。</p>
+    <p class="shop-note">準備時，雲越多、天色越暗，降雨機率就越高。開店時揭曉實際天氣。下雨會減少客流，防雨棚讓跌幅減半，另加 3 位來客，雨天最多退回 3 份報廢成本。</p>
     <p class="weather-estimates" id="weather-estimates"></p>
     <ol class="period-list" id="weather-list"></ol>
 </dialog>
@@ -2128,6 +2196,7 @@
                     <div class="report-row">進貨成本<b id="rep-stock-cost"></b></div>
                     <div class="report-row">宣傳費<b id="rep-promo-cost"></b></div>
                     <div class="report-row">事件支出<b id="rep-extra-cost"></b></div>
+                    <div class="report-row">祭典收支<b id="rep-festival"></b></div>
                     <div class="report-row">升級費<b id="rep-upgrade-cost"></b></div>
                     <div class="report-row">班費增減<b id="rep-cash-change"></b></div>
                 </div>
@@ -2169,7 +2238,7 @@
                     <span id="end-revenue" class="text-pos">$0</span>
                 </div>
                 <div class="report-row">
-                    <span>💸 總營運成本 (含設備)</span>
+                    <span>💸 淨成本（含設備與祭典收支）</span>
                     <span id="end-cost" class="text-neg">$0</span>
                 </div>
                 <div class="report-row">
@@ -2234,33 +2303,33 @@
         { name: '午餐尖峰開始', detail: '午餐快閃導客與快取窗口開始生效。', traffic: 1.25, rainChance: 0.25 },
         { name: '熱舞社表演', detail: '表演會帶來額外客流。下雨時改到室內。', traffic: 1.35, rainChance: 0.35, event: 'dance_club' },
         { name: '午餐人潮回落', detail: '人潮回落，可重新檢查進貨量。', traffic: 1.05, rainChance: 0.55 },
-        { name: '收攤前最後一小時', detail: '15:00 結算，剩下的熟食仍會報廢。', traffic: 0.9, rainChance: 0.40 }
+        { name: '收攤前最後一小時', detail: '收攤結算，剩下的熟食仍會報廢。', traffic: 0.9, rainChance: 0.40 }
     ];
     const MAX_ROUNDS = PERIODS.length;
     const PROFIT_GOAL = 3000;
-    const RANK_FLOORS = { A: 4500, S: 6750, SSS: 8200 };
+    const RANK_FLOORS = { A: 4500, S: 6700, SSS: 8000 };
     const LEADERBOARD_KEY = 'shiliu-chicken-leaderboard-v1';
     const SCORE_LIMIT = 10;
     const DEFAULT_PLAYER = '匿名玩家';
     const LUNCH_ROUNDS = [3, 4];
     const UPGRADES = {
-        queue: { name: '🚧 排隊引導牌', cost: 180, effect: '少於 16 人買不到時，不扣缺貨人氣（原為 8 人）', queueTolerance: 8 },
-        print: { name: '🖨️ 班級宣傳工具組', cost: 230, effect: '所有宣傳費打 75 折，四捨五入', promoDiscount: 0.25 },
+        queue: { name: '🚧 排隊引導牌', cost: 100, effect: '缺貨滿 16 人才扣口碑。滿 8 人買不到，下輪多 2 位來客', queueTolerance: 8, returnVisitors: 2 },
+        print: { name: '🖨️ 班級宣傳工具組', cost: 200, effect: '所有宣傳費打 75 折，四捨五入', promoDiscount: 0.25 },
         supplies: { name: '🥩 原料團購合約', cost: 290, effect: '每份備料成本減 $2', unitDiscount: 2 },
         sign: { name: '✨ 加大發光招牌', cost: 340, effect: '每回合多 4 位顧客', customers: 4 },
-        canopy: { name: '☂️ 防雨排隊棚', cost: 370, effect: '遇到雨天，事件造成的客流跌幅減半', rainProtection: 0.5 },
+        canopy: { name: '☂️ 防雨排隊棚', cost: 220, effect: '雨天客流跌幅減半，多 3 位來客，雨天最多回收 3 份報廢成本', rainProtection: 0.5, shelterVisitors: 3, rainRecovery: 3 },
         prep: { name: '🔪 備料工作台', cost: 430, effect: '每回合產能 +15 份，可與油炸鍋疊加', capacity: 15 },
-        stamp: { name: '🎟️ 回頭客集點卡', cost: 460, effect: '當回合賣出至少 25 份，結算時人氣額外 +4', repeatPopularity: 4 },
-        service: { name: '🍽️ 午餐快取窗口', cost: 520, effect: '11:00 到 13:00，基礎客流增加 15%', lunchBoost: 0.15 },
-        spice: { name: '🧂 獨家秘製胡椒鹽', cost: 700, effect: '顧客感受的價格低 $8，依標價收款', priceTolerance: 8 },
-        fryer: { name: '🔥 雙槽大型油炸鍋', cost: 800, effect: '每回合產能 +30 份，可與工作台疊加', capacity: 30 }
+        stamp: { name: '🎟️ 回頭客集點卡', cost: 250, effect: '售出滿 25 份，口碑 +4，下回合多 2 位回頭客', repeatPopularity: 4, regulars: 2 },
+        service: { name: '🍽️ 午餐快取窗口', cost: 320, effect: '第 3、4 輪基礎客流 +15%、產能 +5，接力賽免分裝費', lunchBoost: 0.15, lunchCapacity: 5 },
+        spice: { name: '🧂 獨家秘製胡椒鹽', cost: 700, effect: '顧客感受的價格低 $6，依標價收款', priceTolerance: 6 },
+        fryer: { name: '🔥 雙槽大型油炸鍋', cost: 650, effect: '每回合產能 +30 份，可與工作台疊加', capacity: 30 }
     };
     const PROMOTIONS = {
         flyer: { name: '🗒️ 班級傳單', cost: 85, effect: '固定多 4 位顧客，下雨也有效', customers: 4, reputation: 1, referrals: 1 },
         broadcast: { name: '📢 校園廣播', cost: 145, effect: '本回合人氣暫時 +16，最高 100', temporaryPopularity: 16, reputation: 2, referrals: 2 },
-        demo: { name: '🍗 現炸品質展示', cost: 125, effect: '抵銷最多 $5 的高價影響，有胡椒鹽時最多 $4，照原價收款', priceRelief: 5, combinedLimit: 12, reputation: 1, referrals: 3 },
+        demo: { name: '🍗 現炸品質展示', cost: 125, effect: '抵銷最多 $5 的高價影響，有胡椒鹽時最多 $4，照原價收款', priceRelief: 5, combinedLimit: 10, reputation: 1, referrals: 3 },
         social: { name: '📱 校慶限時動態', cost: 205, effect: '基礎客流增加 15%', demandBoost: 0.15, reputation: 2, referrals: 8 },
-        lunch: { name: '🚩 午餐快閃導客', cost: 245, effect: '固定多 12 位顧客，限 11:00 到 13:00', customers: 12, lunchOnly: true, reputation: 1 }
+        lunch: { name: '🚩 午餐快閃導客', cost: 245, effect: '固定多 12 位顧客，限第 3、4 輪', customers: 12, lunchOnly: true, reputation: 1 }
     };
     const NO_PROMO = { name: '未宣傳', cost: 0 };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -2268,7 +2337,47 @@
     const el = (id) => document.getElementById(id);
     const money = (value) => `${value < 0 ? '−' : ''}$${Math.abs(value).toLocaleString('zh-TW')}`;
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-    const hourLabel = (index) => String(9 + index).padStart(2, '0') + ':00';
+    const NIGHT=4;
+    const themeIs=id=>state.festival?.theme===id;
+    const festivalHours=(theme,index)=>String(((theme===NIGHT?18:9)+index)%24).padStart(2,'0')+':00';
+    const hourLabel=index=>festivalHours(state.festival?.theme,index);
+    const peak=()=>LUNCH_ROUNDS.includes(state.round);
+    const themePrice=id=>{
+        const rate=themeIs(3) || (themeIs(1) && ['prep','fryer','service'].includes(id)) ? .8 : 1;
+        return Math.round(UPGRADES[id].cost*rate);
+    };
+    function themeTraffic() {
+        const r=state.round;
+        if(themeIs(0)) return r===6?1.23:r<=2 ? .83 : 1;
+        if(themeIs(1)) return peak()?1.20:r===5?1:r===6 ? .88 : .90;
+        if(themeIs(2)) return .89;
+        if(themeIs(3)) return 1.02+.01*Math.min(3,Math.floor(state.upgrades.size/2));
+        return r%2 ? .85 : 1.05;
+    }
+    function spaceMaintenance(n) {
+        return 26*Math.min(n,5)+40*clamp(n-5,0,2)+65*Math.max(n-7,0);
+    }
+    function festivalCash(sold,wasted,price) {
+        if(themeIs(2)) return sold>=25&&!wasted ? 110 : -Math.min(state.money+sold*price,12*wasted);
+        if(themeIs(3)) return -Math.min(sold*price,spaceMaintenance(state.upgrades.size));
+        if(themeIs(NIGHT) && state.round%2===0 && sold>=35 && !wasted) return 100;
+        return 0;
+    }
+    function musicBonus(id) {
+        if(!themeIs(0)||!id) return 0;
+        return state.rounds.some(r=>r.promoName===PROMOTIONS[id].name)?0:3;
+    }
+    function repeatPromo(id) {
+        return themeIs(0)&&!!id&&state.rounds.at(-1)?.promoName===PROMOTIONS[id].name;
+    }
+    function themeNote() {
+        const n=state.upgrades.size,r=state.round;
+        if(themeIs(0)) return repeatPromo(state.promoId)?'重複宣傳，導客效果減半':musicBonus(state.promoId)?'新宣傳 · 口碑 +3':r===6?'壓軸演出 · 客流 +23%':'輪替宣傳可累積口碑';
+        if(themeIs(1)) return peak()?'選手用餐 · 客流 +20%':r===5?'散場 · 額外 9 人':r<=2?'售價 ≤ $65 加 3 人':'留意散場人潮';
+        if(themeIs(2)) return '滿 25 份零報廢獎 $110 · 報廢每份另扣 $12';
+        if(themeIs(3)) return '設備 '+n+' 件 · 本輪維護費上限 '+money(spaceMaintenance(n));
+        return r%2?'人間時段 · 基礎客流 −14%':'幽靈訂單 · 售滿 35 份零報廢獎 $100';
+    }
 
     let state = {};
     let archive = { scores: [], latest: null, titles: [] };
@@ -2295,9 +2404,11 @@
         ['📣','全校都在排','廣播響起：「請排雞排的同學，不要堵住校門口！」','收攤時人氣達 95'],
         ['🎬','一夜爆紅','隔天早自習，同學還在模仿你的招牌動作。','成功接住午餐人潮'],
         ['💌','校慶感謝狀','打開信箱，裡面塞滿了同學手寫的謝卡。','完成社團約定，人氣達 65'],
-        ['🌇','放學前的最後一單','夕陽照著油鍋，你把招牌收到桌下。有人回頭問：「明年還來嗎？」','平安度過一天']
+        ['🌇','放學前的最後一單','夕陽照著油鍋，你把招牌收到桌下。有人回頭問：「明年還來嗎？」','平安度過一天'],
+        ['🕯️','第七個時段','午夜的鐘敲了六下。最後一位客人付了一枚明年的園遊券，你決定替他留張椅子。','在怪談祭完成兩次幽靈訂單']
     ];
     function endingFor(run) {
+        if(run.theme===NIGHT && FESTIVALS[NIGHT].count(run.rounds)>=2) return 12;
         const rs=run.rounds, last=rs.at(-1), sold=rs.reduce((n,r)=>n+r.sold,0);
         const team=rs.filter(r=>r.questWon).map(r=>r.guest);
         return [!sold,run.wasted>=65,run.profit<0,run.rank==='SSS',team.includes(1)&&last.popularity>=75,
@@ -2310,7 +2421,7 @@
     function chapter() {
         const route=state.route, story=INVITES[state.festival.invite];
         if(!route) return '';
-        if(state.round===2) return story[0]+' · '+story[route*2]+'，約好 11:00 見。';
+        if(state.round===2) return story[0]+' · '+story[route*2]+'，約好 '+hourLabel(2)+' 見。';
         if(state.round===3) return story[route*2+1]+(route===1?' 來客 +6，售出 40 份就能接到回頭單。':' 來客 +2，售價不超過 $65 且售出 20 份就能收到推薦。');
         if(state.round===5 && state.rounds[2]?.promiseKept) return route===1?'午餐客帶朋友回來了！來客 +3。':'社團貼出感謝文！來客 +4。';
         return '';
@@ -2373,7 +2484,7 @@
         for(const n of [1,2]) el('route-'+n).textContent=invite[n*2];
         el('route-options').hidden=state.round!==2;
         for(const b of document.querySelectorAll('[data-route]')) b.setAttribute('aria-pressed',String(state.route===Number(b.dataset.route)));
-        el('story-reminder').textContent=state.route ? '已選「'+invite[state.route*2]+'」 · '+(chapter() || (state.rounds[2]?.promiseKept?'約定達成，13:00 會有回頭客。':'這次沒能完成約定。')) : '';
+        el('story-reminder').textContent=state.route ? '已選「'+invite[state.route*2]+'」 · '+(chapter() || (state.rounds[2]?.promiseKept?'約定達成，第 5 輪會有回頭客。':'這次沒能完成約定。')) : '';
         el('invite').showModal();
     }
     let audioCtx,volume=0;
@@ -2398,6 +2509,7 @@
         book.replaceChildren();
         const pages=archive.pages||[];
         el('album-count').textContent='故事結局 '+pages.length+' / '+ENDINGS.length+'　夥伴 '+(archive.friends||[]).length+' / 8';
+        el('album-secret').textContent=pages.length>=3?'月夜入場券已解鎖！自由挑戰有 1/8 機會在夜間開店。':'收集 3 個不同結局，解鎖隱藏祭典抽選。';
         function page(title,copy,won,avatar) {
             const tile=document.createElement('details'), head=document.createElement('summary'), p=document.createElement('p');
             tile.className='title-tile'+(won?' earned':'');
@@ -2482,12 +2594,12 @@
             const figure=document.createElement('span');
             figure.className='souvenir';figure.append(guestPortrait(r.guest));return figure;
         }));
-        el('story-sky').classList.toggle('night',run.ending===4||run.ending===0);
-        el('story-sky').style.background=run.ending===4||run.ending===0?'linear-gradient(#342457,#7765ab 72%,#36304c 72%)':'linear-gradient(#ffb08d,#ffe6a3 72%,#c7bf82 72%)';
+        el('story-sky').classList.toggle('night',run.theme===NIGHT||run.ending===4||run.ending===0);
+        el('story-sky').style.background=run.theme===NIGHT||run.ending===4||run.ending===0?'linear-gradient(#342457,#7765ab 72%,#36304c 72%)':'linear-gradient(#ffb08d,#ffe6a3 72%,#c7bf82 72%)';
         el('story-icon').textContent=icon;
         const sky=el('story-sky');
         sky.querySelectorAll('.keepsake').forEach(node=>node.remove());
-        const tokens=['⭐ 💤 🌟','🧊 🥡 🧊','💸 🪙 🪽','🌟 🏆 ✨','🪐 👽 ⭐','🐾 🐟 🐾','💛 🧡 💚','🍃 🌱 🍃','📢 🎈 🎉','📸 🎞️ ✨','💌 💗 💌','🌤️ 🕊️ ☁️'];
+        const tokens=['⭐ 💤 🌟','🧊 🥡 🧊','💸 🪙 🪽','🌟 🏆 ✨','🪐 👽 ⭐','🐾 🐟 🐾','💛 🧡 💚','🍃 🌱 🍃','📢 🎈 🎉','📸 🎞️ ✨','💌 💗 💌','🌤️ 🕊️ ☁️','👻 🕯️ 🌙'];
         for(const token of tokens[run.ending].split(' ')) {
             const mark=document.createElement('i');
             mark.className='keepsake';mark.textContent=token;
@@ -2515,6 +2627,10 @@
           task:'任一回合結算時人氣達到 85', count:rs=>Math.max(INITIAL_POPULARITY,...rs.map(r=>r.popularity)),
           art:'<path fill="#5266ac" d="M7 87V72h85v15z"/><path fill="#f05a49" d="M21 75l8-25V28L42 9l13 19v22l9 25-22-8z"/><path fill="#fff" d="M29 29h26v34H29z"/><circle cx="42" cy="41" r="8" fill="#7ac5df" stroke="#354584" stroke-width="3"/><path fill="#ffc63d" d="M74 20l4 9 10 3-10 4-4 10-4-10-10-4 10-3z"/>' }
     ];
+    FESTIVALS.push({name:'校園怪談祭',icon:'👻',color:'#593b90',stamp:'午夜契約',goal:2,unit:'回合',
+        task:'幽靈時段有兩輪售出至少 35 份且零報廢',
+        count:rs=>rs.filter((r,i)=>i%2===1&&r.sold>=35&&!r.wasted).length,
+        art:'<path fill="#423167" d="M8 84V32H20V16H32V36H46V24H64V11H80V39H96V84Z"/><path stroke="#ffda86" stroke-width="6" stroke-dasharray="6 7" d="M16 43H88M16 57H88"/><path fill="#e8e2ff" stroke="#53358a" stroke-width="2" d="M32 76V42a20 20 0 0 1 40 0V76l-10-7-10 7-10-7Z"/><path stroke="#472767" stroke-width="5" d="M44 41v8M60 41v8"/>'});
     // 同一張 16 × 16 像素肖像用於來客、營業小票與匯出的紀念卡。
     const GUESTS = [
         {name:'橘貓學長', line:'喵！魚排呢？', pixels:[
@@ -2758,6 +2874,69 @@
         };
     }
 
+    const THEME_INFO=[
+        ['#77429d','換個宣傳，讓壓軸場坐滿！',
+            ['📣','輪替宣傳','宣傳費八折，每種首次使用另加 3 點口碑。'],
+            ['🎧','聽眾疲勞','連續使用相同宣傳，該宣傳的導客效果減半。'],
+            ['🎤','壓軸場','前兩輪基礎客流 −17%，14:00 增加 23%。']],
+        ['#a23c26','午餐人潮來得快，先把產能準備好！',
+            ['🏗️','擴產八折','工作台、雙槽油炸鍋、快取窗口八折。前兩輪售價 ≤ $65 另加 3 人。'],
+            ['🏃','比賽散場','前兩輪基礎客流 −10%，午餐 +20%，13:00 多 9 人，14:00 −12%。'],
+            ['⏱️','趕著上場','缺貨達扣分門檻時，額外扣 2 點口碑。']],
+        ['#18694f','抓準份量，讓最後一份剛好賣完。',
+            ['🥬','在地採買','每份備料省 $1，基礎客流減少 11%。'],
+            ['🌻','惜食獎金','當輪售出至少 25 份且零報廢，班費 +$110、口碑 +3。'],
+            ['♻️','剩食處理','每報廢一份另付 $12，最多扣至班費歸零。']],
+        ['#3554a4','先算維護費，再決定要裝幾台。',
+            ['🛰️','科研補助','所有升級八折。基礎客流 +2%，每兩件再加 1 個百分點，總加成最多 5%。'],
+            ['🚀','自動化','集滿 5 件設備，每輪產能再增加 7 份。'],
+            ['🔧','維護費','每輪前 5 件各 $26，第 6～7 件各 $40，之後各 $65。上限為當輪營業額。']],
+        ['#593582','鐘聲響起，別忘了最後一位客人。',
+            ['🌒','夜間營業','18:00 到午夜。第 1、3、5 輪基礎客流 −15%。'],
+            ['👻','幽靈訂單','第 2、4、6 輪基礎客流 +5%，感受價另降 $3。'],
+            ['🕯️','午夜契約','幽靈時段賣滿 35 份且零報廢，當輪獎 $100。達成兩次有隱藏結局。']]
+    ];
+    function fillRules(host,theme) {
+        const [color,,...rules]=THEME_INFO[theme];
+        host.style.setProperty('--theme',color);
+        host.replaceChildren(...rules.map(([icon,title,description],i)=>{
+            const li=document.createElement('li');
+            li.style.setProperty('--i',i);
+            li.innerHTML='<span aria-hidden="true">'+icon+'</span><div><b>'+title+'</b>'+description+'</div>';
+            return li;
+        }));
+    }
+    function revealFestival() {
+        const theme=state.festival.theme,f=FESTIVALS[theme],box=el('debut');
+        const [color,motto]=THEME_INFO[theme];
+        box.style.setProperty('--theme',color);
+        el('debut-time').textContent=(theme===NIGHT?'隱藏祭典':'本屆校慶')+'  /  '+hourLabel(0)+' – '+hourLabel(6);
+        el('debut-name').textContent=f.name;
+        el('debut-motto').textContent=motto;
+        el('debut-badge').textContent=f.icon+' '+f.name+' ▾';
+        el('debut-code').textContent=challengeCode?'挑戰碼 '+challengeCode:'教師挑戰碼';
+        fillRules(el('debut-rules'),theme);
+        decorate(el('debut-art'),theme);
+        box.classList.remove('reveal');
+        if(!box.open)box.showModal();
+        box.scrollTop=0;
+        void box.offsetWidth;
+        box.classList.add('reveal');
+        sound(theme===NIGHT?[392,311,294]:[392,523,659]);
+    }
+    function setupReveal() {
+        el('debut-start').onclick=()=>el('debut').close();
+        el('debut-code').onclick=()=>el('btn-challenge').click();
+        el('debut').onclose=()=>{
+            const badge=el('festival-button');
+            badge.classList.remove('recalled');
+            void badge.offsetWidth;
+            badge.classList.add('recalled');
+            badge.focus({preventScroll:true});
+        };
+        el('theme-filter').onchange=renderLeaderboard;
+        revealFestival();
+    }
     function festivalDay(code) {
         // 獨立抽選，避免改動挑戰碼既有的天氣、事件或客流。
         let n = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -2771,22 +2950,31 @@
         const first = (n >>> 10) % GUESTS.length;
         guests[1 + (n >>> 4) % 2] = first;
         guests[3 + (n >>> 16) % 3] = (first+1+(n >>> 20)%(GUESTS.length-1))%GUESTS.length;
-        return {theme:n % FESTIVALS.length, guests, invite:(n>>>7)%INVITES.length};
+        return {theme:code==='0000'||(!code && (archive.pages?.length||0)>=3 && (n>>>24)<32)?NIGHT:n%4, guests, invite:(n>>>7)%INVITES.length};
     }
     function decorate(layer, theme) {
         const f = FESTIVALS[theme];
+        if(layer.id!=='debut-art')layer.parentElement.dataset.theme=theme;
         layer.innerHTML = f ? `<svg viewBox="0 0 110 90" aria-hidden="true">
             <ellipse cx="49" cy="84" rx="49" ry="5" fill="#453023" opacity=".13"/>${f.art}
         </svg>`.repeat(2) : '';
+        if(f && layer.id!=='debut-art'){
+            ['theme-spark','theme-spark alt'].forEach((cls,i)=>{
+                const spark=document.createElement('span');
+                spark.className=cls;spark.textContent=[['🎵','🎶'],['🏃','🏃‍♀️'],['🌸','🍃'],['🛸','🪐'],['👻','🕯️']][theme][i];
+                layer.append(spark);
+            });
+        }
     }
     function refreshFestival() {
         const f = FESTIVALS[state.festival.theme];
         const score = f.count(state.rounds);
         const label = f.name+' · '+score+'/'+f.goal+f.unit;
         el('festival-button').textContent = (score>=f.goal?'✅':f.icon)+f.name+' ▾';
-        el('festival-button').style.backgroundColor = f.color;
-        el('festival-button').setAttribute('aria-label', '查看任務：'+label);
+        el('festival-button').style.backgroundColor = THEME_INFO[state.festival.theme][0];
+        el('festival-button').setAttribute('aria-label', '查看祭典效果與任務：'+label);
         el('festival-heading').textContent = f.icon+' 石榴國中・'+f.name;
+        fillRules(el('festival-rules'),state.festival.theme);
         el('festival-award').textContent = (score>=f.goal?'🏅 已獲得 · ':'主題章 · ')+f.stamp;
         el('festival-count').textContent = score+' / '+f.goal+' '+f.unit;
         el('festival-description').textContent = f.task;
@@ -2802,7 +2990,7 @@
             longest=Math.max(longest,streak);
             const row=document.createElement('section');
             const time=document.createElement('time');
-            time.textContent=String(9+i).padStart(2,'0')+':00';
+            time.textContent=hourLabel(i);
             const body=document.createElement('div');
             const sales=document.createElement('strong');
             sales.textContent='售出 '+r.sold+' 份 · 人氣 '+r.popularity;
@@ -2941,7 +3129,12 @@
         const guest = GUESTS[data.guest];
         const lines = [];
         if(chapter()) lines.push(chapter());
-        if(data.refund) lines.push('✨ 星光魔術師回收 '+money(data.refund)+'，已抵扣進貨成本。');
+        if(data.festivalDelta) lines.push(FESTIVALS[state.festival.theme].name+' · '+(themeIs(3)?'設備維護':data.festivalDelta>0?'完售獎金':'報廢處理')+' '+(data.festivalDelta>0?'+':'')+money(data.festivalDelta));
+        if(state.returning) lines.push('🚧 排隊引導牌讓 '+state.returning+' 位沒買到的同學下回合再來。');
+        if(data.weather==='rain' && !data.skipped && perk('shelterVisitors')) lines.push('☂️ 雨棚吸引了 '+perk('shelterVisitors')+' 位躲雨顧客。');
+        if(state.regulars) lines.push('🎟️ 集點卡帶來 '+state.regulars+' 位回頭客，下回合到店。');
+        if(data.magicRefund) lines.push('✨ 星光魔術師回收 '+money(data.magicRefund)+'，已抵扣進貨成本。');
+        if(data.rainRefund) lines.push('☂️ 雨棚回收 '+money(data.rainRefund)+' 報廢成本，已抵扣進貨成本。');
         const visitorId = state.festival.guests[state.round-1];
         const quest = GUEST_TASKS[visitorId];
         data.questWon = !!guest && quest.test(data,state.popularity-oldPop,state.popularity);
@@ -2991,7 +3184,7 @@
             money: INITIAL_MONEY,
             popularity: INITIAL_POPULARITY,
             pendingReferrals: 0,
-            storyCount: 0, route:0,
+            storyCount: 0, route:0, returning:0, regulars:0,
             stockToBuy: 20, // 本回合預計進貨數量
             price: 65,      // 雞排售價
             promoId: null,
@@ -3042,15 +3235,16 @@
     }
 
     function getMaxCapacity() {
-        return BASE_CAPACITY + perk('capacity') + (hasHelper(5)?5:0);
+        return BASE_CAPACITY + (themeIs(3)&&state.upgrades.size>=5?7:0) + perk('capacity') + (hasHelper(5)?5:0)
+            + (LUNCH_ROUNDS.includes(state.round) ? perk('lunchCapacity') : 0);
     }
 
     function getUnitCost() {
-        return UNIT_COST - perk('unitDiscount') - (hasHelper(2)?1:0);
+        return UNIT_COST - (themeIs(2)?1:0) - perk('unitDiscount') - (hasHelper(2)?1:0);
     }
 
     function getPromoCost(promo = PROMOTIONS[state.promoId] ?? NO_PROMO) {
-        return Math.round(promo.cost * (1 - perk('promoDiscount')) * (hasHelper(4)?0.9:1));
+        return Math.round(promo.cost * (themeIs(0)?0.8:1) * (1 - perk('promoDiscount')) * (hasHelper(4)?0.9:1));
     }
 
     function getStockLimit() {
@@ -3105,11 +3299,11 @@
     function buyUpgrade(id) {
         const item = UPGRADES[id];
         if (state.isSimulating || !item || state.upgrades.has(id) ||
-            item.cost > state.money - getCurrentRoundExpense()) return;
+            themePrice(id) > state.money - getCurrentRoundExpense()) return;
 
-        state.money -= item.cost;
-        state.stats.totalCost += item.cost;
-        state.upgradeSpend += item.cost;
+        state.money -= themePrice(id);
+        state.stats.totalCost += themePrice(id);
+        state.upgradeSpend += themePrice(id);
         state.upgrades.add(id); sound([330,494,659]);
         updateStallEquipment();
         const message = '已裝設 ' + item.name + '。' + item.effect;
@@ -3137,6 +3331,10 @@
     }
 
     function upgradeReturnHint(item) {
+        if(item.queueTolerance) return '避免扣口碑的範圍為缺貨 8～15 人。最後一輪沒有回流。';
+        if(item.repeatPopularity) return '人氣滿分仍有回頭客，最後一輪不再回流。';
+        if(item.rainRecovery) return '晴天無效。先扣除魔術師回收的份數，每份只退一次，仍計入報廢。';
+        if(item.lunchCapacity && state.round>4) return '午餐已過，只剩接力賽的分裝優惠，無法回本。';
         const remaining = MAX_ROUNDS - state.round + 1;
         if (item.unitDiscount) {
             const portions = Math.ceil(item.cost / item.unitDiscount);
@@ -3145,7 +3343,7 @@
         }
 
         if (item.promoDiscount) {
-            const savingsFor=promo=>getPromoCost(promo)-Math.round(promo.cost*(1-item.promoDiscount)*(hasHelper(4)?0.9:1));
+            const savingsFor=promo=>getPromoCost(promo)-Math.round(promo.cost*(themeIs(0)?0.8:1)*(1-item.promoDiscount)*(hasHelper(4)?0.9:1));
             const savings = savingsFor(PROMOTIONS.broadcast);
             let maxSavings = 0;
             for (let round = state.round; round <= MAX_ROUNDS; round++) {
@@ -3199,24 +3397,30 @@
             const id = button.dataset.choice;
             const item = UPGRADES[id];
             const owned = state.upgrades.has(id);
+            const cost=themePrice(id);
             button.classList.toggle('purchased', owned);
-            button.disabled = state.isSimulating || owned || item.cost > budget;
-            const status = owned ? ' · 已擁有' : (item.cost > budget ? ' · 資金不足' : ' · 購買');
-            button.lastElementChild.textContent = money(item.cost) + status;
-            button.querySelector('.return-hint').textContent = owned ? '' : upgradeReturnHint(item);
+            button.disabled = state.isSimulating || owned || cost > budget;
+            const status = owned ? ' · 已擁有' : (cost > budget ? ' · 資金不足' : ' · 購買');
+            button.lastElementChild.textContent = money(cost) + status;
+            const n=state.upgrades.size;
+            const fee=themeIs(3)?spaceMaintenance(n+1)-spaceMaintenance(n):0;
+            const upkeep=fee*(MAX_ROUNDS-state.round+1);
+            const note=fee?'維護每輪最多 +'+money(fee)+'，含維護估算。':'';
+            button.querySelector('.return-hint').textContent=owned?'':note+upgradeReturnHint({...item,cost:cost+upkeep});
         }
     }
 
     function makeRoundPlan(promoId = state.promoId) {
         const promo = PROMOTIONS[promoId] ?? NO_PROMO;
+        const reach=repeatPromo(promoId)?0.5:1;
         return {
             availableStock: state.stockToBuy,
             effectivePrice: state.price,
-            demandMultiplier: 1 + (promo.demandBoost ?? 0),
-            bonusCustomers: (promo.customers ?? 0) + perk('customers') + (hasHelper(0)?2:0) + storyDemand(),
-            temporaryPopularity: promo.temporaryPopularity ?? 0,
+            demandMultiplier: 1 + reach*(promo.demandBoost ?? 0),
+            bonusCustomers: (themeIs(1)?state.round===5?9:state.round<=2&&state.price<=65?3:0:0) + Math.round(reach*(promo.customers ?? 0)) + perk('customers') + (hasHelper(0)?2:0) + storyDemand() + (state.returning || 0) + (state.regulars || 0),
+            temporaryPopularity: reach*(promo.temporaryPopularity ?? 0),
             priceRelief: promo.priceRelief
-                ? Math.min(promo.priceRelief, Math.max(0, promo.combinedLimit - perk('priceTolerance')))
+                ? reach*Math.min(promo.priceRelief, Math.max(0, promo.combinedLimit - perk('priceTolerance')))
                 : 0,
             promoName: promo.name,
             promoCost: getPromoCost(promo),
@@ -3230,7 +3434,7 @@
     }
 
     function priceForDemand(ctx) {
-        const adjustedPrice = ctx.effectivePrice - perk('priceTolerance') - (!ctx.ignoreOtter&&hasHelper(6)?1:0);
+        const adjustedPrice = ctx.effectivePrice - (themeIs(NIGHT)&&state.round%2===0?3:0) - perk('priceTolerance') - (!ctx.ignoreOtter&&hasHelper(6)?1:0);
         const relief = Math.min(ctx.priceRelief, Math.max(0, adjustedPrice - 65));
         return adjustedPrice - relief;
     }
@@ -3245,7 +3449,7 @@
         const pop = clamp(state.popularity + ctx.temporaryPopularity + ctx.popDelta, 0, 100);
         const lunchBoost = LUNCH_ROUNDS.includes(state.round) ? perk('lunchBoost') : 0;
         const demand = (21 + pop * 0.30) * priceFactor * PERIODS[state.round - 1].traffic *
-            (1 + lunchBoost) * ctx.demandMultiplier * noise;
+            (1 + lunchBoost) * themeTraffic() * ctx.demandMultiplier * noise;
         return Math.max(1, Math.round(demand) + ctx.bonusCustomers);
     }
 
@@ -3265,18 +3469,23 @@
         const low = calculateDemand(projected, 0.92);
         const high = calculateDemand(projected, 1.08);
         const cost = plan.stockCost + plan.promoCost;
-        const lowNet = Math.min(low, state.stockToBuy) * state.price - cost;
-        const highNet = Math.min(high, state.stockToBuy) * state.price - cost;
-        const breakEven = Math.ceil(cost / state.price);
+        const forecastNet=demand=>{
+            const sold=Math.min(demand,state.stockToBuy);
+            return sold*state.price-cost+festivalCash(sold,state.stockToBuy-sold,state.price);
+        };
+        const lowNet=forecastNet(low);
+        const highNet=forecastNet(high);
+        let breakEven=0;
+        while(breakEven<=state.stockToBuy && forecastNet(breakEven)<0) breakEven++;
         el('ui-forecast').textContent = `${low}–${high} 人`;
         el('ui-forecast-net').textContent = lowNet === highNet ? money(lowNet) : `${money(lowNet)} 至 ${money(highNet)}`;
-        el('ui-break-even').textContent = cost === 0 ? '—' : `${breakEven} 份${breakEven > state.stockToBuy ? '（備貨不足）' : ''}`;
+        el('ui-break-even').textContent = cost===0?'—':breakEven>state.stockToBuy?'完售仍虧損':breakEven+' 份';
         el('ui-profit-goal').textContent = `${money(state.stats.totalRevenue - state.stats.totalCost)} / ${money(PROFIT_GOAL)}`;
         let hint = '備貨預估以未下雨為準，包含已排定活動。營運淨利不含升級費。';
         if (state.stockToBuy === 0 && state.promoId !== null) hint += '請先備貨或取消宣傳。';
         else if (state.stockToBuy > high) hint += '目前備貨高於預估客流，可能有剩料。';
         else if (state.stockToBuy > 0 && state.stockToBuy < low) hint += '目前備貨偏少，可能提早售完。';
-        el('ui-forecast-note').textContent = hint + `S 級門檻 ${money(RANK_FLOORS.S)}。`;
+        el('ui-forecast-note').textContent=themeNote()+'。'+hint;
     }
 
     function updatePeriodStrip() {
@@ -3285,7 +3494,7 @@
         el('period-strip').innerHTML = PERIODS.map((period, index) => {
             const current = index === state.round - 1 ? ' aria-current="time"' : '';
             const past = index < state.round - 1 ? ' past' : '';
-            return `<span class="period-chip${past}" title="${period.name}"${current}>${hourLabel(index)}</span>`;
+            return `<span class="period-chip${past}" title="${periodName(index)}"${current}>${hourLabel(index)}</span>`;
         }).join('');
         const rainChance = Math.round(PERIODS[state.round - 1].rainChance * 100);
         const sky = el('forecast-sky');
@@ -3303,10 +3512,10 @@
             const current = index === state.round - 1;
             const detail = weather
                 ? `降雨機率 ${Math.round(period.rainChance * 100)}%${actual ? ' · 實際' + (actual === 'rain' ? '下雨' : '未下雨') : ''}`
-                : period.detail;
+                : themeIs(NIGHT)?period.detail.replaceAll('午餐','晚餐').replaceAll('早上','入夜'):period.detail;
             return `<li${current ? ' aria-current="time"' : ''}>
                 <strong>${hourLabel(index)}–${hourLabel(index + 1)}${current ? ' · 本時段' : ''}</strong>
-                <span>${period.name}</span><span class="shop-note">${detail}</span>
+                <span>${periodName(index)}</span><span class="shop-note">${detail}</span>
             </li>`;
         }).join('');
         if (weather) {
@@ -3365,7 +3574,7 @@
             if (state.upgrades.has('spice')) special.push(['wink', '秘方？先答應我不打噴嚏。']);
             if (state.upgrades.has('sign')) special.push(['cheer', '招牌亮不亮？我擦的！']);
             if (state.price >= 90) special.push(['oops', '這價格，要附簽名嗎？']);
-            if (LUNCH_ROUNDS.includes(state.round)) special.push(['cheer', '午餐時間，夾子舞跳起來！']);
+            if (LUNCH_ROUNDS.includes(state.round)) special.push(['cheer', '用餐時間，夾子舞跳起來！']);
             if (state.round === MAX_ROUNDS) special.push(['wink', '最後一小時，撐住啊雙腿！']);
         }
         lastGreeting = now;
@@ -3417,7 +3626,7 @@
         const cost = plan.stockCost + plan.promoCost;
         const remaining = state.money - cost;
         const canPlan = !state.isSimulating;
-        el('btn-challenge').disabled = !canPlan || state.round !== 1;
+        el('btn-challenge').disabled = !canPlan || state.round !== 1 || state.upgrades.size>0;
         el('btn-challenge').textContent = challengeCode ? '碼 ' + challengeCode : '教師挑戰碼';
         el('btn-challenge').classList.toggle('active', !!challengeCode);
         el('forecast-sky').hidden = !canPlan;
@@ -3534,6 +3743,7 @@
                     hint: '客流減少 35%（防雨棚可減半），人氣 +4',
                     apply: (ctx) => {
                         ctx.demandMultiplier *= 1 - 0.35 * (1 - perk('rainProtection'));
+                        ctx.bonusCustomers += perk('shelterVisitors');
                         ctx.popDelta += 4;
                         ctx.note = '雖然下雨人潮變少，但敬業精神贏得同學讚賞。';
                     }
@@ -3544,6 +3754,7 @@
                     apply: (ctx) => {
                         ctx.effectivePrice = Math.max(getUnitCost(), ctx.effectivePrice - 10);
                         ctx.demandMultiplier *= 1 - 0.10 * (1 - perk('rainProtection'));
+                        ctx.bonusCustomers += perk('shelterVisitors');
                         ctx.popDelta += 9;
                         ctx.referrals = 5;
                         ctx.note = '雨天折價 $10 成功吸引躲雨的同學前來購買！';
@@ -3742,13 +3953,17 @@
     }
 
     function setChallenge(code) {
-        if (state.round !== 1 || state.isSimulating) return;
+        if (state.round !== 1 || state.isSimulating || state.upgrades.size) return;
         challengeCode = code;
         challengeDay = code ? buildChallenge(code) : null;
         state.festival = festivalDay(code);
         decorate(el('festival-decor'), state.festival.theme);
         refreshFestival();
         el('challenge-dialog').close();
+        state.stockToBuy=Math.min(state.stockToBuy,getStockLimit());
+        state.price=Math.max(state.price,getUnitCost());
+        updatePeriodStrip();
+        revealFestival();
         updateUI();
     }
 
@@ -3792,7 +4007,28 @@
     }
 
     // 顯示隨機事件選擇視窗
+    const SHOWS=[
+        ['🎸','樂團安可場','主唱把麥克風遞給你，台下喊著「再一份！」','帶全場喊攤名','把副歌改成雞排歌'],
+        ['🏆','接力頒獎典禮','冠軍班舉著獎盃衝來，後面還跟著整隊啦啦隊！','加開選手取餐隊伍','和冠軍班合照'],
+        ['🌻','花園野餐會','草地鋪滿野餐墊，園藝社帶著一排空餐盒來了。','開放現場加點','示範自備餐盒取餐'],
+        ['🚀','火箭倒數發射','火箭模型即將升空，觀景區的人都往攤位靠過來。','倒數同步開賣','直播無重力撒粉秀'],
+        ['👻','消失的點名簿','廣播念出一串陌生的名字。排隊的影子比人多了一倍。','連影子一起招呼','替沒到的同學留座位']
+    ];
+    function periodName(i,theme=state.festival.theme){
+        if(i===3)return SHOWS[theme][1];
+        return theme===NIGHT?['夜市開張','社團集合','晚餐尖峰','', '夜遊散場','午夜倒數'][i]:PERIODS[i].name;
+    }
+    function festivalShow(event){
+        const [icon,title,desc,rush,story]=SHOWS[state.festival.theme];
+        return {...event,icon,title,desc,choices:[
+            {...event.choices[0],title:rush,apply(ctx){event.choices[0].apply(ctx);ctx.note=title+' · '+rush+'，人潮湧入！';}},
+            {title:story,hint:'客流 +15%，口碑 +10。適合備料有限時。',apply(ctx){
+                ctx.demandMultiplier*=1.15;ctx.popDelta+=10;ctx.note=title+' · '+story+'，大家都在聊你的攤位！';
+            }}
+        ]};
+    }
     function showEventModal(event, roundCtx) {
+        if(event.id==='dance_club')event=festivalShow(event);
         document.getElementById('event-icon').textContent = event.icon;
         document.getElementById('event-title').textContent = event.title;
         document.getElementById('event-desc').textContent = event.desc;
@@ -3857,6 +4093,8 @@
         const wasted = ctx.availableStock - sold;
         const sampled = state.stockToBuy - ctx.availableStock;
         const missed = customers - sold;
+        state.returning = state.round < MAX_ROUNDS && missed >= 8 ? perk('returnVisitors') : 0;
+        state.regulars = state.round < MAX_ROUNDS && sold >= 25 ? perk('regulars') : 0;
 
         // 上一時段的推薦在本次結算才入帳，下次備貨預測才會反映。
         const referrals = state.pendingReferrals;
@@ -3880,23 +4118,30 @@
             '同學推薦': referrals,
             '親民價': sold && ctx.effectivePrice <= 58 ? 2 : 0,
             '價格偏高': sold && priceForDemand(ctx) >= 80 ? -4 : 0,
-            '缺貨': missed >= 8 + perk('queueTolerance') ? (hasHelper(3)?-1:-3) : 0,
+            '缺貨': missed >= 8 + perk('queueTolerance') ? (hasHelper(3)?-1:-3)-(themeIs(1)?2:0) : 0,
+            '新曲首播': musicBonus(state.promoId),
+            '惜食': themeIs(2)&&sold>=25&&!wasted?3:0,
             '外星夥伴': sold && hasHelper(1)?1:0,
             '集點卡': sold >= 25 ? perk('repeatPopularity') : 0
         };
 
         const revenue = sold * ctx.effectivePrice;
-        const refund=hasHelper(7)?Math.min(wasted,2)*ctx.unitCost:0;
-        const cost = ctx.stockCost + ctx.promoCost + ctx.extraCost - refund;
+        const magicRecovery=hasHelper(7)?Math.min(wasted,2):0;
+        const magicRefund=magicRecovery*ctx.unitCost;
+        const rainRefund=ctx.weather==='rain'?Math.min(wasted-magicRecovery,perk('rainRecovery'))*ctx.unitCost:0;
+        const refund=magicRefund+rainRefund;
+        const festivalDelta=festivalCash(sold,wasted,ctx.effectivePrice);
+        state.money+=festivalDelta;
+        const cost = ctx.stockCost + ctx.promoCost + ctx.extraCost - refund - festivalDelta;
         const contributions=[
             !skipped&&hasHelper(0)?2:0,
             reputation['外星夥伴'],
             hasHelper(2)?state.stockToBuy:0,
             hasHelper(3)&&reputation['缺貨']<0?2:0,
-            hasHelper(4)&&promo?Math.round(promo.cost*(1-perk('promoDiscount')))-ctx.promoCost:0,
+            hasHelper(4)&&promo?Math.round(promo.cost*(themeIs(0)?0.8:1)*(1-perk('promoDiscount')))-ctx.promoCost:0,
             hasHelper(5)?Math.max(0,sold-getMaxCapacity()+5):0,
             hasHelper(6)&&!skipped?Math.max(0,customers-calculateDemand({...ctx,ignoreOtter:true},ctx.noise)):0,
-            refund
+            magicRefund
         ];
         state.currentRoundData = {
             contributions,
@@ -3906,12 +4151,12 @@
             wasted,
             sampled,
             revenue,
-            stockCost: ctx.stockCost-refund, refund,
+            stockCost: ctx.stockCost-refund, refund, magicRefund, rainRefund,
             unitCost: ctx.unitCost,
             upgradeSpend: ctx.upgradeSpend,
             effectivePrice: ctx.effectivePrice,
             weather: ctx.weather,
-            extraCost: ctx.extraCost,
+            extraCost: ctx.extraCost-festivalDelta, festivalDelta, eventCost:ctx.extraCost,
             net: revenue - cost,
             reputation,
             popDelta: Object.values(reputation).reduce((sum, points) => sum + points, 0),
@@ -3929,7 +4174,7 @@
         }
 
         el('status-ticker').textContent = '🔥 營業中！學生與家長陸續湧入攤位…';
-        showVendorReaction('wink', LUNCH_ROUNDS.includes(state.round) ? '午餐尖峰，開炸！' : '開張啦！第一份給誰？', 1500);
+        showVendorReaction('wink', LUNCH_ROUNDS.includes(state.round) ? (themeIs(NIGHT)?'晚餐尖峰，開炸！':'午餐尖峰，開炸！') : '開張啦！第一份給誰？', 1500);
         showStallStock(ctx.availableStock, 'selling');
         animateCustomers({
             stage: el('stage-area'),
@@ -4161,7 +4406,7 @@
         state.stats.totalWasted += data.wasted;
         data.promiseKept=state.round===3 && (state.route===1 ? data.sold>=40 : state.route===2 && state.price<=65 && data.sold>=20);
         data.highlights = roundHighlights(data, oldPop);
-        if(state.round===3 && state.route) data.highlights.push(data.promiseKept?'約定達成！13:00 會有回頭客。':'未達成午餐約定，下午沒有追加來客。');
+        if(state.round===3 && state.route) data.highlights.push(data.promiseKept?'約定達成！第 5 輪 會有回頭客。':'未達成約定，第 5 輪沒有追加來客。');
         const festival = FESTIVALS[state.festival.theme];
         const before = festival.count(state.rounds);
         recordRound(data);
@@ -4171,7 +4416,7 @@
         refreshFestival();
         el('receipt-details').open=false;
         sound(data.questWon?[523,659,784,1047]:data.net<0?[330,247]:[659,880]);
-        el('receipt-chapter').textContent=state.round===3 && state.route ? (data.promiseKept?'✓ 午餐約定達成！13:00 會有回頭客。':'午餐約定未達成，下午沒有追加來客。') : chapter();
+        el('receipt-chapter').textContent=state.round===3 && state.route ? (data.promiseKept?'✓ 約定達成！第 5 輪 會有回頭客。':'約定未達成，第 5 輪沒有追加來客。') : chapter();
         el('receipt-stamp').textContent=before<festival.goal && progress>=festival.goal ? '🏅 獲得主題章 · '+festival.stamp : '';
         const visitor=state.festival.guests[state.round-1];
         const guestBox=el('receipt-guest');
@@ -4214,7 +4459,9 @@
         el('rep-revenue').textContent = `${data.revenue > 0 ? '+' : ''}${money(data.revenue)}`;
         el('rep-stock-cost').textContent = money(-data.stockCost);
         el('rep-promo-cost').textContent = money(-data.promoCost);
-        el('rep-extra-cost').textContent = money(-data.extraCost);
+        el('rep-extra-cost').textContent = money(-data.eventCost);
+        el('rep-festival').textContent=(data.festivalDelta>0?'+':'')+money(data.festivalDelta);
+        el('rep-festival').parentElement.hidden=!data.festivalDelta;
         el('rep-upgrade-cost').textContent = money(-data.upgradeSpend);
         for (const [id, value] of [['rep-net', data.net], ['rep-cash-change', data.net - data.upgradeSpend]]) {
             el(id).textContent = `${value > 0 ? '+' : ''}${money(value)}`;
@@ -4414,20 +4661,24 @@
 
     function renderLeaderboard() {
         archive = readArchive();
-        el('leaderboard-empty').hidden = archive.scores.length > 0;
+        const filter=el('theme-filter').value;
+        const visible=archive.scores.filter(run=>filter===''||run.theme===Number(filter));
+        el('leaderboard-empty').hidden=visible.length>0;
+        el('leaderboard-empty').textContent=filter?'前十名還沒有這個祭典的紀錄。':'還沒有成績，完成六回合後就會出現。';
         el('btn-replay-latest').disabled = !archive.latest;
         el('btn-clear-records').disabled = !archive.latest && !archive.scores.length && !archive.titles.length;
         el('leaderboard-storage').textContent = canSaveArchive
             ? '成績儲存在這個瀏覽器。前 10 名及最近一局可重播。'
             : '此預覽無法寫入瀏覽器儲存，成績只保留到這個頁面關閉。';
-        const rows = archive.scores.map((run, index) => {
+        const rows = visible.map(run => {
+            const index=archive.scores.indexOf(run);
             const row = document.createElement('li');
             row.innerHTML = '<span class="score-place"></span><div class="score-owner"><strong></strong><small class="shop-note"></small></div>' +
                 '<span class="score-money"></span><button class="small-button" type="button">重播</button>';
             const [place, owner, profit, button] = row.children;
             place.textContent = '#' + (index + 1);
             owner.firstElementChild.textContent = run.name;
-            owner.lastElementChild.textContent = `${run.rank} 級 · ${TITLES[earnedTitles(run)[0]].name} · 報廢 ${run.wasted} 份` + challengeLabel(run);
+            owner.lastElementChild.textContent = `${FESTIVALS[run.theme]?.name??'校慶'} · ${run.rank} 級 · ${TITLES[earnedTitles(run)[0]].name} · 報廢 ${run.wasted} 份` + challengeLabel(run);
             if(ENDINGS[run.ending])owner.lastElementChild.append(' · '+ENDINGS[run.ending][1]);
             profit.textContent = money(run.profit);
             profit.classList.add(run.profit < 0 ? 'text-neg' : 'text-pos');
@@ -4546,7 +4797,7 @@
         stall.querySelector('[data-stall-price]').textContent = money(round.salePrice);
         showStallStock(availableStock, skipped ? 'closed' : 'selling', stall);
         setRainEffect(round.weather === 'rain', el('replay-weather'));
-        el('replay-step').textContent = `第 ${step + 1}/${run.rounds.length} 回合 · ${hourLabel(step)}–${hourLabel(step + 1)} ${PERIODS[step].name}`;
+        el('replay-step').textContent = `第 ${step + 1}/${run.rounds.length} 回合 · ${festivalHours(run.theme,step)}–${festivalHours(run.theme,step+1)} ${periodName(step,run.theme)}`;
         el('replay-scene-status').textContent = weather + (skipped ? ' · 本回合未營業' : ' · 營業中');
         const note = [round.choice ? `選擇：${round.choice}。` : '', round.note,
             ...(round.highlights ?? [])].filter(Boolean).join(' ');
@@ -4644,7 +4895,7 @@
         kind: { name: '🤝 佛心老闆', hint: '讓同學花得少，收攤時還有好口碑。', rule: '有成交、平均實收不超過 $60，且最終人氣至少 75。' },
         ads: { name: '📣 行銷鬼才', hint: '讓宣傳從開幕持續到最後一小時。', rule: '有成交且六回合都付費宣傳。' },
         team: {name:'🧑‍🍳 最強搭檔',hint:'兩位訪客都願意留下來嗎？',rule:'同一局完成兩位神祕客的委託。'},
-        promise: {name:'💌 說到做到',hint:'記住早上的午餐約定。',rule:'達成 11:00 的校慶邀約條件。'},
+        promise: {name:'💌 說到做到',hint:'記住早上的午餐約定。',rule:'達成第 3 輪的校慶邀約條件。'},
         rush: {name:'🔥 炸鍋不停手',hint:'試著打破基本產能限制。',rule:'單一回合售出至少 75 份。'},
         recovery: {name:'🎢 逆轉店長',hint:'早上的虧損還有機會追回來。',rule:'第二回合結束時班費低於 $3,000，收攤達 A 級以上。'},
         regular: {name:'🌟 排隊名店',hint:'讓回頭客把攤位擠滿。',rule:'最後兩回合的人氣都達到 90。'},
@@ -4833,7 +5084,7 @@
         label(guest,58+guests.length*90,894,35,ink,810-guests.length*90);
         label(memory,58,960,35);
         box(12,1000,936,68,bg);
-        label(shop.name+'    ★    09:00 – 15:00    ★    石榴雞排大亨',480,1047,28,fg,880,'center');
+        label(shop.name+'    ★    '+festivalHours(run.theme,0)+' – '+festivalHours(run.theme,6)+'    ★    石榴雞排大亨',480,1047,28,fg,880,'center');
         el('share-dialog').showModal();
     }
 
@@ -4937,7 +5188,7 @@
         initState();
         document.getElementById('status-ticker').textContent = '📢 準備階段：請設定本時段進貨與售價';
         updateUI();
-        el('btn-start-round').focus({preventScroll: true});
+        revealFestival();
     }
 
     async function toggleFullscreen() {
@@ -4955,6 +5206,7 @@
 
     // 視窗載入完成後啟動遊戲
     window.onload = function() {
+        archive=readArchive();
         initState();
         el('festival-button').addEventListener('click', () => el('festival-dialog').showModal());
         el('btn-share').addEventListener('click', shareResult);
@@ -5040,6 +5292,8 @@
         });
         el('btn-clear-stock').addEventListener('click', () => adjustStock(-state.stockToBuy));
         el('quick-round').checked = reducedMotion.matches;
+        FESTIVALS.forEach((f,i)=>el('theme-filter').add(new Option(f.icon+' '+f.name,i)));
+        setupReveal();
         updateUI();
     };
 </script>
