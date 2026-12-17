@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>石榴雞排大亨 1.6.3 — 校慶祭典</title>
+    <title>石榴雞排大亨 1.6.4 — 校慶祭典</title>
     <style>
         /* 日系像素與復古掌機風格設計 */
         :root {
@@ -1551,6 +1551,49 @@
             .theme-rules li{padding:5px 0}.theme-rules{font-size:.84rem}
             #debut-art svg{width:17%}#debut-hint{font-size:.76rem}
         }
+        #open-lab{grid-column:1/-1;background:#146b61;color:white}
+        #open-lab span{font-size:.85em;color:#fff2a9}
+        #lab{width:min(710px,95vw);max-height:min(84dvh,660px);font:500 15px/1.55 "Microsoft JhengHei","PingFang TC",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.015em}
+        #lab .shop-header{margin-bottom:0;z-index:3}
+        #lab h2{font-size:21px;color:#155d53}
+        #lab nav,.lab-stats,.lab-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+        #lab nav{background:#ebdfcc;padding:4px;border-radius:12px;margin:4px 0 12px}
+        #lab nav button{font:inherit;font-weight:800;border:none;border-radius:9px;background:transparent;color:#624836;padding:7px 0;cursor:pointer}
+        #lab nav [aria-pressed=true]{background:#17685f;color:white;box-shadow:0 2px 0 #10453f}
+        #lab section[hidden]{display:none}
+        .lab-line{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:9px 0}
+        #lab select{font:inherit;background:white;color:#264978;border:1px solid #aebfd8;padding:5px;border-radius:8px;max-width:100%}
+        #lab .lab-controls label,.lab-stats div,.lab-paper{padding:11px 13px;border-radius:12px;background:white;border:1px solid #decfb8}
+        #lab label{display:block;font-weight:700}
+        #lab output{float:right;color:#9d3f18;font-weight:900}
+        #lab input[type=range]{display:block;width:100%;margin:10px 0 3px;accent-color:#cc5528;cursor:pointer}
+        .lab-stats{margin-top:10px}
+        .lab-stats div{border:0;background:#e1ecff;color:#274e85}
+        .lab-stats div:nth-child(2){background:#ffedc7;color:#874213}
+        .lab-stats div:last-child{background:#d6f3e4;color:#116155}
+        .lab-stats strong{display:block;font-size:clamp(19px,3.7vw,26px);line-height:1.3;font-weight:900}
+        #lab .loss{color:#b3312c}
+        #lab p{margin:7px 0}
+        #lab .lab-tip{background:#fff0bb;padding:9px 12px;border-radius:9px;margin:10px 0;color:#72420a}
+        #lab details{border-top:1px dashed #c9b99e;padding:8px 2px}
+        #lab summary{cursor:pointer;font-weight:800;color:#225b73}
+        #lab small{display:block;color:#715945;font-size:13px}
+        #lab .equation{background:#e4f3ee;color:#16584c;border-radius:8px;padding:8px 10px;font-weight:700;overflow-wrap:anywhere}
+        #lab h3{font-size:17px;color:#81411b;margin:4px 0 9px}
+        #lab .lab-meter{height:12px;border-radius:8px;background:#ebdfcc;overflow:hidden;margin:6px 0}
+        #lab .lab-meter i{display:block;height:100%;background:#238d7e}
+        #lab .lab-controls.pair{grid-template-columns:1fr 1fr}
+        @media(max-width:560px){
+            #lab{padding:11px;font-size:14px}
+            #lab .shop-header{top:-11px;margin:-11px -11px 0;padding:11px}
+            #lab .lab-controls:not(.pair){grid-template-columns:1fr;gap:4px}
+            #lab .lab-controls:not(.pair) label{display:grid;grid-template-columns:3em 1fr 3.6em;align-items:center;gap:7px;padding:6px 9px}
+            #lab .lab-controls:not(.pair) output{order:3;text-align:right}
+            #lab input[type=range]{margin:6px 0}
+            .lab-stats div,#lab .lab-controls.pair label{padding:8px 6px}
+            #lab nav button{font-size:13px}
+            .lab-stats strong{font-size:17px}
+        }
     </style>
 </head>
 <body>
@@ -1970,10 +2013,54 @@
 </dialog>
 
 <dialog class="shop-dialog" id="game-menu" aria-labelledby="game-menu-heading">
-    <div class="shop-header"><h2 id="game-menu-heading">🍗 校慶祭典 · 1.6.3</h2><form method="dialog"><button class="small-button">返回</button></form></div>
-    <div class="menu-links"><button class="small-button" id="btn-album">📖 故事圖鑑</button><button class="small-button" id="btn-titles">🏅 稱號牆</button><button class="small-button" id="btn-leaderboard">🏆 排行榜</button><button class="small-button" id="btn-challenge">教師挑戰碼</button><button class="small-button" id="menu-style">🎨 自訂攤位</button><button class="small-button" id="btn-fullscreen">全螢幕</button></div>
+    <div class="shop-header"><h2 id="game-menu-heading">🍗 校慶祭典 · 1.6.4</h2><form method="dialog"><button class="small-button">返回</button></form></div>
+    <div class="menu-links"><button id="open-lab" class="small-button">🔬 經營研究室　<span>試算・公式・名詞</span></button><button class="small-button" id="btn-album">📖 故事圖鑑</button><button class="small-button" id="btn-titles">🏅 稱號牆</button><button class="small-button" id="btn-leaderboard">🏆 排行榜</button><button class="small-button" id="btn-challenge">教師挑戰碼</button><button class="small-button" id="menu-style">🎨 自訂攤位</button><button class="small-button" id="btn-fullscreen">全螢幕</button></div>
     <label>音效 <input id="volume" type="range" min="0" max="100" step="5"><output id="sound-level"></output></label>
     <p class="shop-note">音量調至 0 即靜音。請在第一回合購買設備前設定挑戰碼。</p>
+</dialog>
+<dialog class="shop-dialog" id="lab" aria-labelledby="lab-title">
+    <div class="shop-header"><h2 id="lab-title">🔬 經營研究室</h2><form method="dialog"><button class="small-button">返回</button></form></div>
+    <nav aria-label="研究主題"><button aria-pressed="true">🍗 開店試算</button><button aria-pressed="false">⭐ 口碑實驗</button><button aria-pressed="false">📖 名詞手冊</button></nav>
+    <section>
+        <div class="lab-line"><b id="lab-context"></b><select id="lab-sky" aria-label="試算天氣與對策"><option>☀️ 晴天</option><option>🌧️ 下雨・原價</option><option>☔ 下雨・折 $10</option></select></div>
+        <div class="lab-controls">
+            <label for="lab-p">售價<output id="lab-pv" for="lab-p"></output><input id="lab-p" type="range" max="120"></label>
+            <label for="lab-f">人氣<output id="lab-fv" for="lab-f"></output><input id="lab-f" type="range" min="0" max="100"></label>
+            <label for="lab-q">備貨<output id="lab-qv" for="lab-q"></output><input id="lab-q" type="range" min="1"></label>
+        </div>
+        <div class="lab-stats" aria-live="polite"><div>預估來客<strong id="lab-visits"></strong></div><div>售出 / 報廢<strong id="lab-sales"></strong></div><div>營運淨利<strong id="lab-net"></strong></div></div>
+        <p id="lab-insight" class="lab-tip"></p>
+        <div class="lab-line"><small id="lab-base"></small><button class="small-button" id="lab-reset">重設試算</button></div>
+        <details open><summary>💰 這輪賺多少？</summary><p id="lab-ledger" class="equation"></p><small id="lab-cost"></small></details>
+        <details><summary>👥 客人怎麼算？展開看每個倍率</summary><p id="lab-math" class="equation"></p><p id="lab-factors"></p><small>先把乘法結果四捨五入，再加固定來客，至少 1 人。實際營業還會有約 ±8% 波動和臨時事件。晴天第 4 輪假設選第一項活動。</small></details>
+    </section>
+    <section hidden>
+        <h3>同樣拿到 12 點口碑，人氣都會加 12 嗎？</h3>
+        <div class="lab-controls pair">
+            <label for="lab-old">原本人氣<output id="lab-oldv" for="lab-old"></output><input type="range" id="lab-old" min="0" max="100"></label>
+            <label for="lab-rep">本輪口碑<output id="lab-repv" for="lab-rep"></output><input type="range" id="lab-rep" min="-15" max="50"></label>
+        </div>
+        <div class="lab-stats" aria-live="polite"><div>結算人氣<strong id="lab-after"></strong></div><div>人氣變化<strong id="lab-gain"></strong></div><div>基礎客流<strong id="lab-next"></strong></div></div>
+        <div class="lab-meter"><i id="lab-fill"></i></div>
+        <p id="lab-why" class="lab-tip"></p>
+        <div class="lab-paper"><b>口碑是這輪的評價，人氣會留到下一輪。</b>
+        <p>人氣未滿 70，每 1 點口碑換 1 人氣。70 到 90 需要 1.5 點，90 以上需要 3 點。跨過門檻只折算超出的部分，最後四捨五入。負口碑直接扣，人氣介於 0 到 100。</p>
+        <p class="equation">基礎客流 ＝ 21 ＋ 人氣 × 0.3</p><small>這是套用價格、時段、天氣前的數值。最後一輪增加的人氣不會再帶來下一輪客人。</small></div>
+        <details><summary>口碑從哪裡來？為什麼缺貨會扣分？</summary><p>售出 1、15、30、50 份時，銷售口碑分別為 +2、+4、+6、+8，只取達到的最高一檔。成交且實售價 ≤ $58 再加 2，成交但感受價 ≥ $80 扣 4。</p>
+        <p>有 8 人以上買不到通常扣 3，排隊引導牌把門檻提高到 16 人。運動會額外扣 2。宣傳、事件、祭典和幫手也會影響結果，詳見營業小票。</p></details>
+    </section>
+    <section hidden>
+        <h3>從客人走進來，到班費入帳</h3>
+        <details open><summary>🏷️ 標價、實售價、感受價</summary>
+        <p>標價是你開的價格，實售價是結帳收到的錢，感受價決定客人覺得貴不貴。例如，標價 $71，只有胡椒鹽加成，客人感覺像 $65，你仍收 $71。</p>
+        <p class="equation">感受價 $65 時，客流倍率為 1。每便宜 $1，倍率增加 0.022。超過 $65 時，越貴掉客越快。</p>
+        <small>想自己算？令差額為感受價超過 $65 的部分。倍率 ＝ 1 − 0.028 × 差額 − 0.008 × 差額的 1.35 次方，最低 0.12。</small></details>
+        <details><summary>🕒 時段、天氣、固定來客</summary><p>六輪的時段倍率依序為 <b id="lab-hours"></b>。第四輪晴天活動另有加成，雨天會取代活動。</p><p>雨天原價客流減 35%，折價最多 $10 則減 10%，實售價不低於備料成本。雨棚讓降幅減半。招牌等固定來客最後才加，不會一起被打折。</p></details>
+        <details><summary>📣 暫時人氣、推薦、回頭客</summary><p>廣播的暫時人氣只幫這輪吸客。事件的口碑也會先影響本輪需求，再一起結算。這輪累積的同學推薦在下一輪結算才入帳。回頭客則直接增加下一輪來客。</p></details>
+        <details><summary>🍳 產能、備貨、報廢</summary><p>產能是每輪最多能做的份數，備貨還受班費限制。客人再多，也只能賣出手上可售的份量。送試吃會減少可售份數，剩下沒賣掉的才算報廢。</p></details>
+        <details><summary>🧾 毛利、淨利、回本</summary><p>單份毛利 ＝ 實售價 − 單份成本。營業額 ＝ 實售價 × 售出量。進貨費要算全部備料，報廢的成本已經付過了。</p><p class="equation">營運淨利 ＝ 營業額 − 進貨 − 宣傳 − 事件支出 ＋ 退費 ＋ 祭典收支</p><p>再扣本輪升級費，才是班費變化。若設備花 $300，每份多賺 $30，需要多賣 10 份才回本。太空展還要算維護費。</p></details>
+        <details><summary>🏆 班費目標與評級</summary><p id="lab-grade"></p></details>
+    </section>
 </dialog>
 <dialog class="shop-dialog" id="invite" aria-labelledby="invite-heading">
     <div class="shop-header"><h2 id="invite-heading">校慶邀約</h2><form method="dialog"><button class="small-button">返回</button></form></div>
@@ -2357,8 +2444,8 @@
     function spaceMaintenance(n) {
         return 26*Math.min(n,5)+40*clamp(n-5,0,2)+65*Math.max(n-7,0);
     }
-    function festivalCash(sold,wasted,price) {
-        if(themeIs(2)) return sold>=25&&!wasted ? 110 : -Math.min(state.money+sold*price,12*wasted);
+    function festivalCash(sold,wasted,price,balance=state.money) {
+        if(themeIs(2)) return sold>=25&&!wasted ? 110 : -Math.min(balance+sold*price,12*wasted);
         if(themeIs(3)) return -Math.min(sold*price,spaceMaintenance(state.upgrades.size));
         if(themeIs(NIGHT) && state.round%2===0 && sold>=35 && !wasted) return 100;
         return 0;
@@ -2924,6 +3011,69 @@
         box.classList.add('reveal');
         sound(theme===NIGHT?[392,311,294]:[392,523,659]);
     }
+    function setupLab(){
+        const lab=el('lab'), tabs=[...lab.querySelectorAll('nav button')];
+        const read=id=>Number(el('lab-'+id).value);
+        const write=(id,value)=>{el('lab-'+id).textContent=value};
+        const signed=n=>(n>0?'+':'')+n;
+        const fmt=n=>+n.toFixed(3);
+        function page(index){
+            tabs.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+            lab.querySelectorAll('section').forEach((section,i)=>section.hidden=i!==index);
+            lab.scrollTop=0;
+        }
+        tabs.forEach((button,i)=>button.onclick=()=>page(i));
+        function preview(){
+            const price=read('p'),pop=read('f'),q=read('q'),sky=el('lab-sky').selectedIndex;
+            const plan=makeRoundPlan(state.promoId,price);
+            const ctx=sky?plan:forecastPlan(plan);
+            if(sky)RAIN_EVENT.choices[sky-1].apply(ctx);
+            const demand=calculateDemand(ctx,1,pop),unit=ctx.unitCost;
+            function ledger(stock){
+                const sold=Math.min(stock,demand),waste=stock-sold;
+                const magic=hasHelper(7)?Math.min(waste,2):0;
+                const refund=(magic+(sky?Math.min(waste-magic,perk('rainRecovery')):0))*unit;
+                const festival=festivalCash(sold,waste,ctx.effectivePrice,Math.max(0,state.money-stock*unit-ctx.promoCost));
+                const revenue=sold*ctx.effectivePrice;
+                return {sold,waste,refund,festival,revenue,net:revenue-stock*unit-ctx.promoCost+refund+festival};
+            }
+            const {sold,waste,refund,festival,revenue,net}=ledger(q);
+            write('pv',money(price));write('fv',pop);write('qv',q+' 份');
+            write('visits',demand+' 人');write('sales',sold+' / '+waste+' 份');write('net',money(net));
+            el('lab-net').classList.toggle('loss',net<0);
+            const alt=q+5<=getMaxCapacity()?q+5:Math.max(1,q-5),other=ledger(alt);
+            const diff=other.net-net;
+            write('insight','💡 '+(alt>q?'多':'少')+'備 '+Math.abs(alt-q)+' 份，會賣出 '+other.sold+' 份、報廢 '+other.waste+' 份，淨利'+(diff===0?'不變':(diff>0?'多 ':'少 ')+money(Math.abs(diff)))+'。');
+            write('base',q>getStockLimit()||alt>getStockLimit()?'此比較超過可用班費，假設補足差額。':'沿用現有設備與宣傳，不改設定、不扣班費。');
+            write('ledger',sold+' 份 × '+money(ctx.effectivePrice)+' − '+q+' 份 × '+money(unit)+' − 宣傳 '+money(ctx.promoCost)
+                +(refund?' ＋ 退費 '+money(refund):'')+(festival?(festival>0?' ＋ ':' − ')+'祭典 '+money(Math.abs(festival)):'')+' ＝ '+money(net));
+            write('cost','營業額 '+money(revenue)+'，每份毛利 '+money(ctx.effectivePrice-unit)+'。進貨已含報廢成本，不重複扣款。未扣升級費。');
+            const f=demandFactors(ctx,pop);
+            write('math','基礎 '+fmt(f.base)+' × 價格 '+fmt(f.priceFactor)+' × 時段 '+f.traffic+' × 窗口 '+fmt(1+f.lunchBoost)+' × 祭典 '+fmt(f.festival)+' × 宣傳與事件 '+fmt(ctx.demandMultiplier)+'，再加 '+ctx.bonusCustomers+' 人 ≈ '+demand+' 人');
+            write('factors','有效人氣 '+f.pop+'（含暫時人氣與事件）→ 基礎客流 21 ＋ '+f.pop+' × 0.3。實收 '+money(ctx.effectivePrice)+'，客人感受價 '+money(priceForDemand(ctx))+'。');
+        }
+        function reputationLab(){
+            const old=read('old'),rep=read('rep'),next=settlePopularity(old,rep);
+            write('oldv',old);write('repv',signed(rep));write('after',next);write('gain',signed(next-old));
+            write('next',fmt(21+next*.3)+' 人');el('lab-fill').style.width=next+'%';
+            write('why',rep<=0?'💡 負口碑不打折，最低扣到 0。試試把口碑拉到 +12。':
+                '💡 同樣是口碑 +'+rep+'，人氣 20 時增加 '+(settlePopularity(20,rep)-20)+'，人氣 90 時增加 '+(settlePopularity(90,rep)-90)+'。');
+        }
+        function reset(){
+            el('lab-p').min=getUnitCost();el('lab-q').max=getMaxCapacity();
+            el('lab-p').value=state.price;el('lab-q').value=state.stockToBuy||1;
+            el('lab-f').value=state.popularity;el('lab-sky').selectedIndex=0;preview();
+        }
+        el('lab-reset').onclick=reset;
+        lab.addEventListener('input',e=>e.target.closest('section')===lab.querySelector('section')?preview():reputationLab());
+        el('open-lab').onclick=()=>{
+            write('context',FESTIVALS[state.festival.theme].name+' · '+hourLabel(state.round-1)+' · '+makeRoundPlan().promoName);
+            write('hours',PERIODS.map(p=>'×'+p.traffic).join('、'));
+            write('grade','累計淨利 ＝ 目前班費 − 本金 '+money(INITIAL_MONEY)+'。目標淨利 '+money(PROFIT_GOAL)+'。虧損為 C，回本為 B，'+Object.entries(RANK_FLOORS).map(([key,n])=>key+' 級要 '+money(n)).join('，')+'。');
+            reset();el('lab-old').value=state.popularity;el('lab-rep').value=12;reputationLab();
+            page(0);lab.showModal();lab.scrollTop=0;
+        };
+    }
     function setupReveal() {
         el('debut-start').onclick=()=>el('debut').close();
         el('debut-code').onclick=()=>el('btn-challenge').click();
@@ -3410,14 +3560,14 @@
         }
     }
 
-    function makeRoundPlan(promoId = state.promoId) {
+    function makeRoundPlan(promoId = state.promoId, price = state.price) {
         const promo = PROMOTIONS[promoId] ?? NO_PROMO;
         const reach=repeatPromo(promoId)?0.5:1;
         return {
             availableStock: state.stockToBuy,
-            effectivePrice: state.price,
+            effectivePrice: price,
             demandMultiplier: 1 + reach*(promo.demandBoost ?? 0),
-            bonusCustomers: (themeIs(1)?state.round===5?9:state.round<=2&&state.price<=65?3:0:0) + Math.round(reach*(promo.customers ?? 0)) + perk('customers') + (hasHelper(0)?2:0) + storyDemand() + (state.returning || 0) + (state.regulars || 0),
+            bonusCustomers: (themeIs(1)?state.round===5?9:state.round<=2&&price<=65?3:0:0) + Math.round(reach*(promo.customers ?? 0)) + perk('customers') + (hasHelper(0)?2:0) + storyDemand() + (state.returning || 0) + (state.regulars || 0),
             temporaryPopularity: reach*(promo.temporaryPopularity ?? 0),
             priceRelief: promo.priceRelief
                 ? reach*Math.min(promo.priceRelief, Math.max(0, promo.combinedLimit - perk('priceTolerance')))
@@ -3440,16 +3590,20 @@
     }
 
     // 預估與結算共用需求模型，結算才套用事件和隨機波動。
-    function calculateDemand(ctx, noise = 1) {
+    function demandFactors(ctx, popularity = state.popularity) {
         const price = priceForDemand(ctx);
         const overPrice = Math.max(0, price - 65);
         const priceFactor = overPrice
             ? Math.max(0.12, 1 - overPrice * 0.028 - Math.pow(overPrice, 1.35) * 0.008)
             : 1 + (65 - price) * 0.022;
-        const pop = clamp(state.popularity + ctx.temporaryPopularity + ctx.popDelta, 0, 100);
+        const pop = clamp(popularity + ctx.temporaryPopularity + ctx.popDelta, 0, 100);
         const lunchBoost = LUNCH_ROUNDS.includes(state.round) ? perk('lunchBoost') : 0;
-        const demand = (21 + pop * 0.30) * priceFactor * PERIODS[state.round - 1].traffic *
-            (1 + lunchBoost) * themeTraffic() * ctx.demandMultiplier * noise;
+        return {pop,base:21+pop*.30, priceFactor,traffic:PERIODS[state.round-1].traffic,lunchBoost,festival:themeTraffic()};
+    }
+    function calculateDemand(ctx, noise = 1, popularity = state.popularity) {
+        const {base,priceFactor,traffic,lunchBoost,festival}=demandFactors(ctx,popularity);
+        const demand = base * priceFactor * traffic *
+            (1 + lunchBoost) * festival * ctx.demandMultiplier * noise;
         return Math.max(1, Math.round(demand) + ctx.bonusCustomers);
     }
 
@@ -5293,6 +5447,7 @@
         el('btn-clear-stock').addEventListener('click', () => adjustStock(-state.stockToBuy));
         el('quick-round').checked = reducedMotion.matches;
         FESTIVALS.forEach((f,i)=>el('theme-filter').add(new Option(f.icon+' '+f.name,i)));
+        setupLab();
         setupReveal();
         updateUI();
     };
