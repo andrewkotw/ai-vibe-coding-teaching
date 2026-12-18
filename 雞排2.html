@@ -1344,12 +1344,11 @@
             :root { font-size: clamp(14px, min(1.92dvh, 1.44vw), 19px); }
             body {
                 padding: 10px 12px 20px;
-                --board-height: min(calc(100dvh - 30px), calc((100vw - 24px) * 2 / 3), 1080px);
+                --board-height: min(max(640px, 100dvh - 30px), calc((100vw - 24px) * 2 / 3), 1000px);
                 --board-width: calc(var(--board-height) * 1.5);
             }
             #game-container {
                 max-width: var(--board-width);
-                height: max(570px, var(--board-height));
                 display: grid;
                 grid-template-rows: auto minmax(0, 1fr) auto auto auto;
                 grid-template-columns: minmax(0, 1fr);
@@ -1603,7 +1602,7 @@
             .lab-stats strong{font-size:17px}
         }
     
-        #game-container {grid-template-rows:auto minmax(240px,1fr) auto auto;height:auto;min-height:min(calc(100dvh - 30px),1150px);max-width:1500px}
+        #game-container {grid-template-rows:auto minmax(240px,1fr) auto auto;min-height:var(--board-height,0);height:auto}
         #control-panel {display:block;padding: .8rem 1rem 1rem;background:var(--panel-bg);border:var(--control-outline);border-radius:13px;box-shadow:var(--control-shadow);margin:.8rem .8rem 1rem}
         #control-panel nav {display:flex;gap:.7rem;border-bottom:2px dashed #d6c3ae;padding-bottom:.8rem;margin-bottom:.7rem;align-items:stretch}
         #control-panel :is(button,select),#control-panel nav strong {
