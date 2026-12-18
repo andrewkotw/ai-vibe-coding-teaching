@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>石榴雞排大亨 1.6.4 — 校慶祭典</title>
+    <title>石榴雞排大亨 1.7.1 雞排配紅茶 — 校慶祭典</title>
     <style>
         /* 日系像素與復古掌機風格設計 */
         :root {
             --bg-color: #fdf6e3;
             --panel-bg: #fffbf0;
             --border-color: #4a3525;
+            --control-outline: 3px solid var(--border-color);
+            --control-shadow: 0 3px 0 var(--border-color);
             --accent-orange: #ff7b00;
             --accent-red: #e63946;
             --accent-green: #2a9d8f;
@@ -118,7 +120,7 @@
 
         .stat-box {
             background: var(--panel-bg);
-            border: 3px solid var(--border-color);
+            border: var(--control-outline);
             border-radius: 10px;
             padding: 4px 10px;
             display: flex;
@@ -126,7 +128,7 @@
             gap: 6px;
             font-weight: 800;
             font-size: 0.95rem;
-            box-shadow: 0 3px 0 var(--border-color);
+            box-shadow: var(--control-shadow);
             position: relative;
         }
 
@@ -259,6 +261,8 @@
         .helper .crew-body { background:#0a917b; animation-duration:.75s; }
         .crew-badge { position:absolute; bottom:57px; left:12px; width:22px; background:#ffda51; border:2px solid #432d22; border-radius:50%; font:bold 15px/18px sans-serif; }
         .helper .crew-badge { color:white; background:#087762; }
+        #stage-area .vip-guest:not(.helper) .crew-body { scale:1.15; transform-origin:center bottom; }
+        #stage-area .vip-guest:not(.helper) .crew-badge { bottom:66px; scale:1.15; }
         .crew-tray { position:absolute; bottom:-4px; left:12px; font-size:19px; }
         .right .crew-tray { left:-20px; }
         .crew-tip { display:none; position:absolute; bottom:24px; left:100%; width:min(222px,63vw); padding:8px 10px; text-align:left; background:#fffaf0; border:2px solid #493322; border-radius:10px; box-shadow:0 3px #49332244; font: bold 14px/1.45 sans-serif; pointer-events:none; }
@@ -465,7 +469,7 @@
             z-index: 5;
         }
 
-        [data-stall-upgrade][hidden], [data-stall-base][hidden] {
+        [data-tea-gear][hidden], [data-stall-upgrade][hidden], [data-stall-base][hidden] {
             display: none;
         }
 
@@ -478,7 +482,11 @@
             filter: drop-shadow(0 0 1px #ad723d66);
         }
         .fryer-steam path { opacity: 0; }
+        @keyframes tea-ripple {
+            to { transform:translateX(-28px) }
+        }
         @media (prefers-reduced-motion: no-preference) {
+            .tea-ripple { animation:tea-ripple 3.6s linear infinite }
             .fryer-steam path { animation: steam-rise 3.2s ease-in-out infinite; }
             .fryer-steam path:nth-child(2) { animation-delay: -1.8s; animation-duration: 3.7s; }
             .fryer-steam path:nth-child(3) { animation-delay: -2.5s; animation-duration: 2.9s; }
@@ -1352,7 +1360,7 @@
             .small-button { font-size: .82rem; }
             #stage-area { height: auto; container-type: size; }
             #weather-layer { --rain-fall: calc(100cqh + 40px); }
-            #stall-wrapper, #stage-area .guest-crew { bottom: 12%; width: min(64%, 148cqh); }
+            #stall-wrapper, #stage-area .guest-crew { bottom: 7%; width: min(68%, 165cqh); }
             #customers-layer .customer-sprite {
                 margin-bottom: 7cqh;
                 transform-origin: center bottom;
@@ -1594,6 +1602,196 @@
             #lab nav button{font-size:13px}
             .lab-stats strong{font-size:17px}
         }
+    
+        #game-container {grid-template-rows:auto minmax(240px,1fr) auto auto;height:auto;min-height:min(calc(100dvh - 30px),1150px);max-width:1500px}
+        #control-panel {display:block;padding: .8rem 1rem 1rem;background:var(--panel-bg);border:var(--control-outline);border-radius:13px;box-shadow:var(--control-shadow);margin:.8rem .8rem 1rem}
+        #control-panel nav {display:flex;gap:.7rem;border-bottom:2px dashed #d6c3ae;padding-bottom:.8rem;margin-bottom:.7rem;align-items:stretch}
+        #control-panel :is(button,select),#control-panel nav strong {
+            cursor:pointer;border:var(--control-outline);box-shadow:var(--control-shadow);border-radius:8px;
+            background:white;color:var(--text-main);font:inherit;font-weight:800;transition:transform .1s;
+        }
+        #control-panel nav>* {padding:.42rem 1rem;text-align:center}
+        #control-panel nav strong {background:#ffbe35;cursor:default;box-shadow:var(--control-shadow),inset 0 -3px #e99b23}
+        #control-panel button:hover:not(:disabled),#control-panel button.active {background:#ffebad}
+        #control-panel button:active:not(:disabled) {transform:translateY(3px);box-shadow:none}
+        #control-panel nav small:not(:empty) {font-size:.8em}
+        #analysis-open {margin-left:auto}
+        #control-panel button:disabled {opacity:.5}
+        .prep-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.95fr);--row-gap:.65rem;--col-gap:1.5rem;gap:var(--row-gap) var(--col-gap);font-weight:700}
+        .prep-grid>div {min-width:0;position:relative}
+        .prep-grid {--divider:2px dashed #d6c3ae}
+        .prep-grid>div+div::before {
+            content:"";position:absolute;pointer-events:none;
+            inset:2px auto 0 calc(var(--col-gap) / -2 - 1px);border-left:var(--divider);
+        }
+        @media(max-width:939px){
+            .prep-grid>div.tea-column::before {
+                inset:calc(var(--row-gap) / -2 - 1px) 0 auto;
+                border-left:0;border-top:var(--divider);
+            }
+        }
+        .prep-grid small {display:block;color:var(--text-muted);font-size:.85rem;font-weight:500}
+        .adjust,#control-panel #tea-buy {background:#f2ede4;display:flex;align-items:center;justify-content:space-between;border-radius:9px;min-height:3.35rem;margin:.5rem 0;gap:4px;border:var(--control-outline);padding:4px 4px 7px}
+        #control-panel #tea-buy {width:100%;justify-content:center;color:#166d61;background:#bdebe3}
+        .adjust strong,.adjust label {text-align:center;flex:1;white-space:nowrap;font-size:1.17rem}
+        .adjust {container-type:inline-size}
+        #control-panel .adjust .btn-step {
+            width:min(16.5cqw, 2.85rem);height:auto;aspect-ratio:1;flex:none;
+            min-width:0;padding:0;display:grid;place-items:center;
+            font:900 clamp(12px,6cqw,1.05rem)/1 Arial,sans-serif;
+        }
+        #control-panel .adjust .btn-step:active:not(:disabled) {box-shadow:none}
+        .adjust strong {font-size:min(7.3cqw,1.17rem)}
+        @media(max-width:660px){
+            #control-panel .adjust .btn-step {width:100%;max-height:44px;font-size:clamp(12px,8cqw,16px)}
+            .adjust strong {font-size:1.1rem}
+        }
+        #tea-stock {width:1.3em;padding:0;text-align:right;border:0;background:none;color:inherit;font:inherit;appearance:textfield}
+        #tea-stock::-webkit-inner-spin-button {appearance:none}
+        #control-panel .assist button,#control-panel select {background:#fffaf0;padding:.38rem .65rem;font-size:.85rem}
+        .assist {display:flex;gap:.45rem;margin-top:.55rem}
+        .tea-heading {display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap}
+        #tea-summary {color:#166d61;font-weight:900;font-size:.9rem}
+        #tea-options {display:grid;grid-template-columns: .85fr 1.15fr;gap:.6rem;margin-top:.5rem}
+        #tea-options label {display:grid;gap:4px;min-width:0;font-size:.8rem;color:var(--text-muted)}
+        #control-panel #tea-options select {width:100%;min-width:0;padding:.35rem .4rem;color:var(--text-main);font-size:.86rem;font-weight:900}
+        #tea-options label {font-weight:900}
+        #tea-options option {font-weight:800}
+        @supports (appearance:base-select) {
+            #tea-options select, #tea-options select::picker(select) {appearance:base-select}
+            #tea-options select {align-items:center;gap:3px}
+            #tea-options select::picker-icon {content:"▼";font-size:.8em;color:var(--text-main)}
+            #tea-options select:open::picker-icon {transform:rotate(180deg)}
+            #tea-options select::picker(select) {
+                min-width:8rem;width:max-content;
+                min-width:max(anchor-size(width),8rem);
+                margin-block:6px;padding:4px;background:var(--panel-bg);
+                border:var(--control-outline);border-radius:10px;
+                box-shadow:0 4px var(--border-color),0 7px 14px #3d2b1f33;
+                color:var(--text-main);font:inherit;
+            }
+            #tea-options option {
+                cursor:pointer;display:flex;justify-content:space-between;gap:.5rem;
+                padding:.55rem .6rem;border-radius:5px;font-weight:900;
+            }
+            #tea-options option::checkmark {order:1;content:"✓";font-weight:900}
+            #tea-options option:checked {background:#ffbf38;color:var(--text-main)}
+            #tea-options option:hover:not(:checked),#tea-options option:focus-visible {background:#ffe6ab}
+            #tea-options option:focus-visible {outline:2px solid var(--border-color);outline-offset:-2px}
+        }
+        #control-panel [hidden] {display:none!important}
+        .prep-grid aside {
+            grid-column:4;grid-row:1;min-width:0;container-type:inline-size;
+            display:flex;flex-direction:column;overflow:hidden;
+            background:#fff8e7;border:var(--control-outline);border-radius:12px;
+            box-shadow:var(--control-shadow);font-weight:800;
+        }
+        .ticket-head,.ticket-row {display:flex;align-items:center;justify-content:space-between}
+        .ticket-head {padding:.38rem .65rem;background:#ffca57;border-bottom:2px solid var(--border-color);font-size:.9rem}
+        .ticket-head span {display:flex;align-items:center;gap:.3rem}
+        .ticket-head svg {width:1.35em;height:1.35em}
+        #ticket-round {font-size:.8em;letter-spacing:.05em}
+        .ticket-body {padding:.48rem .7rem;flex:1;display:grid;align-content:space-evenly;gap:.25rem}
+        .ticket-body small {font-size:.8rem;font-weight:700}
+        #ui-forecast-net {color:#107166;font:900 min(8.4cqw,1.42rem)/1.1 Arial,sans-serif;letter-spacing:-.025em;block-size:1.1em;white-space:nowrap;font-variant-numeric:tabular-nums}
+        #ui-forecast-net.loss {color:#bc352c}
+        .ticket-row {font-size:.86rem;gap:.2rem}
+        .ticket-row span {font-weight:600;color:#735643}
+        .ticket-row b {font-variant-numeric:tabular-nums}
+        .ticket-row:first-of-type {border-top:2px dashed #cfaf7b;padding-top:.38rem;margin-top:.15rem}
+        #stock-advice {background:#d6eee0;color:#18594a;text-align:center;padding:.38rem .2rem;font-size:.82rem;border-top:2px solid var(--border-color)}
+        #stock-advice[data-alert] {background:#ffe1be;color:#8a3515}
+        #btn-start-round {min-width:15rem}
+        footer .cost-item {display:flex;gap:.45rem}
+        #plan-info {width:min(570px,94vw);padding:0;background:#fffaf0}
+        #plan-info .shop-header {top:0;margin:0;background:#ff9f1c;border-bottom:3px solid var(--border-color);padding:10px 16px}
+        .ledger {padding:1rem;display:grid;gap:.85rem;font-size:.94rem}
+        .ledger section {border:2px solid var(--border-color);border-radius:10px;padding:.75rem;background:white}
+        .ledger .goal-ticket {background:#fff0bc}
+        .ledger .line {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+        .ledger .line+ .line {margin-top:.4rem}
+        .ledger .total {border-top:2px dashed #cfbca6;padding-top:.5rem;font-size:1.08em}
+        .ledger progress {width:100%;height:16px;display:block;margin-top:.5rem;appearance:none;border:2px solid var(--border-color);border-radius:6px;overflow:hidden;background:white}
+        .ledger progress::-webkit-progress-bar {background:white}
+        .ledger progress::-webkit-progress-value {background:var(--accent-green)}
+        .ledger h3 {font-size:1em;margin-bottom:.5rem}
+        .ledger p {line-height:1.55;font-size:.93em}
+        .ledger .tips {background:#e0f5ed}
+        .ledger .tips p+p:not(:empty) {margin-top:.4rem}
+        .ledger a {color:#705338;font-size:.85em;text-align:center}
+        #ui-shop-message:empty {display:none}
+        @media(min-width:940px) and (max-width:1100px){
+            #control-panel .btn-step {padding:0 .2rem;font-size:.8rem}
+            .prep-grid {--col-gap:1rem;--row-gap:.6rem}
+            .adjust strong {font-size:1rem}
+        }
+        @media(min-width:940px){
+            #control-panel {margin:.6rem .8rem .75rem;padding:.55rem 1rem .7rem}
+            #control-panel nav {padding-bottom:.58rem;margin-bottom:.48rem}
+            .ticket-body {padding-block:.3rem;gap:.16rem}
+            .adjust,#control-panel #tea-buy {margin-block:.35rem}
+        }
+        @media(min-width:661px) and (max-width:939px){
+            #stage-area {height:310px}
+            #stall-wrapper,#stage-area .guest-crew {width:min(65%,460px);bottom:38px}
+        }
+        @media(max-width:939px){
+            #game-container {min-height:0}
+            header {flex-wrap:wrap}
+            #control-panel nav>* {padding:.45rem .55rem;font-size:.88rem}
+            .prep-grid {grid-template-columns:repeat(2,minmax(0,1fr));--col-gap:1.2rem;--row-gap:1rem}
+            .prep-grid aside {grid-column:2;grid-row:2}
+            #btn-start-round {min-width:0}
+        }
+        @media(max-width:660px){
+            body {padding:0}
+            header,footer {padding:10px;gap:8px}
+            #stage-area,#control-panel {margin:8px 6px 0}
+            #control-panel {padding:10px}
+            #control-panel nav {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+            #control-panel nav>* {padding:7px 2px}
+            .prep-grid {font-size:.91rem}
+            .adjust {display:grid;grid-template-columns:repeat(4,1fr);height:auto;padding:4px}
+            .adjust strong {grid-row:1;grid-column:1/-1}
+            #control-panel .btn-step {padding:0;height:34px;font-size:.8rem}
+            .ticket-head {padding:5px;font-size:.79rem}
+            .ticket-body {padding:6px}
+            .ticket-row,.ticket-body small,#stock-advice {font-size:.74rem}
+            #ticket-round {letter-spacing:0}
+
+            #control-panel .assist button {padding:6px;font-size:.76rem}
+            header .stat-value,header .stat-value.time {font-size:1rem}
+            footer .cost-summary,footer .round-controls {display:flex;flex-direction:row;justify-content:space-between;width:100%}
+            footer {flex-direction:column}
+        }
+        @media(max-width:660px){
+            #control-panel nav {grid-template-columns:repeat(4,1fr);margin-bottom:7px;padding-bottom:5px}
+            #control-panel nav>* {font-size:.78rem;padding:6px 1px}
+            #analysis-open {margin-left:0}
+            #control-panel nav {gap:5px}
+            #control-panel .btn-step {padding:0 1px;font-size:.75rem}
+            #control-panel {padding:8px}
+            .adjust {gap:3px}
+            .prep-grid {--row-gap:16px;--col-gap:14px}
+            footer .cost-item {display:block}
+            #control-panel nav small {display:block;font-size:.7rem}
+            .prep-grid small {font-size:.75rem}
+            .adjust {margin:5px 0}
+            footer .round-controls {display:grid;grid-template-columns:auto 1fr}
+            footer .cost-item span {font-size:1rem}
+            
+            #stage-area {height:318px}
+            #stall-wrapper,#stage-area .guest-crew {width:min(88%,365px);bottom:72px}
+            header .stat-box .stat-value {font-size:.81rem}
+            #control-panel nav {grid-template-columns:1fr 1fr}
+            #control-panel nav small {display:inline}
+            #control-panel {margin-bottom:14px}
+            #tea-options {grid-template-columns:1fr;gap:9px}
+            #tea-options label {grid-template-columns:auto minmax(0,1fr);align-items:center;font-size:.73rem}
+            #control-panel #tea-options select {font-size:.76rem;padding:.4rem 0}
+            #tea-summary {font-size:.8rem}
+            .prep-grid small {line-height:1.45}
+        }
     </style>
 </head>
 <body>
@@ -1763,8 +1961,29 @@
                         </g>
                     </g>
 
-                    <!-- 雞排保溫展示櫃 -->
-                    <g transform="translate(162, 80)">
+                    <!-- 紅茶機與縮窄的雞排展示櫃共用右側檯面 -->
+                    <g data-stall-upgrade="tea" hidden stroke="#3d2b1f" stroke-width="2" stroke-linejoin="round">
+                        <rect x="151" y="66" width="32" height="28" rx="4" fill="#dbfaff"/>
+                        <svg x="153" y="70" width="28" height="22" overflow="hidden" aria-hidden="true">
+                            <g class="tea-ripple" stroke="none">
+                                <path d="M0 4q7-4 14 0t14 0t14 0t14 0v18H0Z" fill="#b94d17"/>
+                                <path d="M0 5q7-4 14 0t14 0t14 0t14 0" fill="none" stroke="#ffa93e" stroke-width="2"/>
+                            </g>
+                        </svg>
+                        <path d="M156 77V87" stroke="#ffd499" stroke-linecap="round"/>
+                        <rect x="149" y="62" width="36" height="7" rx="3" fill="#48cbbc"/>
+                        <rect x="149" y="91" width="36" height="19" rx="3" fill="#239c97"/>
+                        <rect x="157" y="95" width="20" height="14" rx="2" fill="#174f51"/>
+                        <path d="M167 92V99M163 95H171" stroke="#fff" stroke-width="2.5"/>
+                        <path d="M162 101H172L171 109H163Z" fill="#ffcf78" stroke-width="1.2"/>
+                        <text x="169" y="87" text-anchor="middle" fill="#fff8db" stroke="none" font-weight="900" font-size="10">紅茶</text>
+                    </g>
+                    <g data-tea-gear="teaTank" hidden stroke="#3d2b1f" stroke-width="1.8">
+                        <rect x="186" y="62" width="20" height="17" rx="3" fill="#61d4cf"/>
+                        <rect x="189" y="66" width="14" height="10" rx="1" fill="#c96027"/>
+                        <path d="M192 69h8" stroke="#ffcd71"/>
+                    </g>
+                    <g data-warmer transform="translate(162, 80)">
                         <rect x="0" y="0" width="46" height="30" rx="3" fill="#e0fbfc" stroke="#3d2b1f" stroke-width="2.5"/>
                         <line x1="0" y1="15" x2="46" y2="15" stroke="#3d2b1f" stroke-width="2"/>
                         <!-- 雞排堆 -->
@@ -1844,6 +2063,12 @@
                         <text x="270" y="97" text-anchor="middle" font-size="9" font-weight="900" fill="#264d42" stroke="none">午餐快取</text>
                     </g>
 
+                    <g data-tea-gear="comboBoard" hidden stroke="#3d2b1f" stroke-width="2">
+                        <path d="M110 130L107 137M150 130L153 137"/>
+                        <rect x="105" y="103" width="50" height="27" rx="3" fill="#ffcf51"/>
+                        <text x="130" y="115" text-anchor="middle" font-weight="900" font-size="10" stroke="none" fill="#542715">雞排＋茶</text>
+                        <text x="130" y="126" text-anchor="middle" font-weight="900" font-size="9" stroke="none" fill="#a73316">套餐</text>
+                    </g>
                     <!-- 條紋遮雨棚 -->
                     <path class="stall-roof" d="M 15 58 L 28 30 L 232 30 L 245 58 Z" fill="#e63946" stroke="#3d2b1f" stroke-width="3"/>
                     <path d="M 55 58 L 62 30 L 92 30 L 90 58 Z" fill="#fff" stroke="#3d2b1f" stroke-width="2"/>
@@ -1880,109 +2105,88 @@
         </div>
     </div>
 
-    <!-- 決策控制面板 -->
-    <div id="control-panel">
-        <!-- 卡片 1：進貨與庫存管理 -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">🥩 進貨數量 (備料)</div>
-                <div class="card-sub" id="ui-unit-cost">成本 $35 / 份</div>
+    <section id="control-panel">
+        <nav aria-label="攤位經營">
+            <strong>🍗 備料與定價</strong>
+            <button id="btn-promo" aria-haspopup="dialog">📣 宣傳活動 <small id="ui-promo-name"></small><small id="ui-promo-price"></small></button>
+            <button id="btn-upgrades" aria-haspopup="dialog">🛠️ 攤位升級 <small id="ui-upgrade-count"></small></button>
+            <button id="analysis-open" onclick="el('plan-info').showModal()">📊 營業分析</button>
+        </nav>
+        <p id="ui-shop-message" role="status"></p>
+        <div class="prep-grid">
+            <div>🥩 雞排備貨<div class="adjust"><button class="btn-step" onclick="adjustStock(-10)">-10</button><button class="btn-step" onclick="adjustStock(-1)">-1</button><strong id="ui-stock-input"></strong><button class="btn-step" onclick="adjustStock(1)">+1</button><button class="btn-step" onclick="adjustStock(10)">+10</button></div>
+                <small><span id="ui-unit-cost"></span> · 上限 <span id="ui-max-cap"></span></small>
+                <div class="assist"><button id="btn-fill-stock">依預估備貨</button><button id="btn-clear-stock">清空</button></div>
             </div>
-            <div class="stepper-group">
-                <div class="stepper-btns">
-                    <button class="btn-step" onclick="adjustStock(-10)">-10</button>
-                    <button class="btn-step" onclick="adjustStock(-1)">-1</button>
+            <div>🏷️ 雞排售價<div class="adjust"><button class="btn-step" onclick="adjustPrice(-5)">-5</button><button class="btn-step" onclick="adjustPrice(-1)">-1</button><strong id="ui-price-input"></strong><button class="btn-step" onclick="adjustPrice(1)">+1</button><button class="btn-step" onclick="adjustPrice(5)">+5</button></div>
+                <small>單份毛利 <span id="ui-unit-profit"></span> · <span id="ui-price-eval"></span></small>
+            </div>
+            <div class="tea-column">
+                <div class="tea-heading">🧋 紅茶備貨<span id="tea-summary" hidden></span></div>
+                <button id="tea-buy" onclick="buyTeaMachine()"></button>
+                <div id="tea-controls" hidden>
+                    <div class="adjust">
+                        <button class="btn-step" aria-label="紅茶減少 5 杯" onclick="setTeaOption('stock',state.tea.stock-5)">-5</button>
+                        <button class="btn-step" aria-label="紅茶減少 1 杯" onclick="setTeaOption('stock',state.tea.stock-1)">-1</button>
+                        <strong><input aria-label="紅茶杯數" id="tea-stock" type="number" min="0" max="20" onchange="setTeaOption('stock',this.value)"> 杯</strong>
+                        <button class="btn-step" aria-label="紅茶增加 1 杯" onclick="setTeaOption('stock',state.tea.stock+1)">+1</button>
+                        <button class="btn-step" aria-label="紅茶增加 5 杯" onclick="setTeaOption('stock',state.tea.stock+5)">+5</button>
+                    </div>
                 </div>
-                <div class="stepper-display" id="ui-stock-input">20 份</div>
-                <div class="stepper-btns">
-                    <button class="btn-step" onclick="adjustStock(1)">+1</button>
-                    <button class="btn-step" onclick="adjustStock(10)">+10</button>
+                <small id="tea-machine-note"></small>
+                <div id="tea-options" hidden><label>套餐折扣<select id="tea-discount" onchange="setTeaOption('discount',this.value)"><option value="0">不折扣</option><option value="5" selected>折 $5</option><option value="10">折 $10</option></select></label>
+                    <label>缺茶優先<select id="tea-priority" onchange="setTeaOption('priority',this.value)"><option value="arrival">依來客順序</option><option value="single">紅茶單點</option><option value="combo">雞排套餐</option></select></label></div>
+            </div>
+            <aside aria-label="未下雨時的雞排營業預估">
+                <div class="ticket-head">
+                    <span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="#49301d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                        <path fill="#fffaf0" d="M4 2h16v20l-4-3-4 3-4-3-4 3Z"/>
+                        <path d="M8 7h8M8 11h5M8 15h8"/>
+                    </svg>雞排預估</span><b id="ticket-round"></b>
                 </div>
-            </div>
-            <div class="info-row">
-                <span>進貨總成本：<span class="highlight" id="ui-stock-cost">$700</span></span>
-                <span>產能上限：<span class="highlight" id="ui-max-cap">60 份</span></span>
-            </div>
-            <div class="stock-assist">
-                <button class="small-button" id="btn-fill-stock" type="button">依預估備貨</button>
-                <button class="small-button" id="btn-clear-stock" type="button">清空</button>
-            </div>
-            <p class="shop-note">剩下的熟食會在本回合結束時報廢。</p>
-        </div>
+                <div class="ticket-body">
+                    <small>晴天營運淨利</small>
+                    <strong id="ui-forecast-net"></strong>
+                    <div class="ticket-row"><span>預估客流</span><b id="ui-forecast"></b></div>
+                    <div class="ticket-row"><span>回本需售</span><b id="ui-break-even"></b></div>
+                </div>
+                <div id="stock-advice" role="status"></div>
+            </aside>
 
-        <!-- 卡片 2：雞排定價策略 -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">🏷️ 雞排售價設定</div>
-                <div class="card-sub">建議售價 $65</div>
-            </div>
-            <div class="stepper-group">
-                <div class="stepper-btns">
-                    <button class="btn-step" onclick="adjustPrice(-5)">-$5</button>
-                    <button class="btn-step" onclick="adjustPrice(-1)">-$1</button>
-                </div>
-                <div class="stepper-display" id="ui-price-input">$65</div>
-                <div class="stepper-btns">
-                    <button class="btn-step" onclick="adjustPrice(1)">+$1</button>
-                    <button class="btn-step" onclick="adjustPrice(5)">+$5</button>
-                </div>
-            </div>
-            <div class="info-row">
-                <span>單份毛利：<span class="highlight text-pos" id="ui-unit-profit">$30</span></span>
-                <span>價格接受度：<span class="highlight" id="ui-price-eval">適中 (推薦)</span></span>
-            </div>
-            <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: bold;">
-                💡 試試不同售價，看看同學的反應！
-            </div>
         </div>
-
-        <!-- 卡片 3：宣傳與設備升級 -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">📣 宣傳與攤位升級</div>
-                <div class="card-sub">每回合最多一種宣傳</div>
-            </div>
-            <div class="action-list">
-                <button class="btn-toggle" id="btn-promo" type="button" aria-haspopup="dialog">
-                    <span class="toggle-info">
-                        <span class="toggle-name">📣 選擇本回合宣傳</span>
-                        <span class="toggle-desc" id="ui-promo-name">未選擇</span>
-                    </span>
-                    <span class="toggle-price" id="ui-promo-price">$0</span>
-                </button>
-                <button class="btn-toggle" id="btn-upgrades" type="button" aria-haspopup="dialog">
-                    <span class="toggle-info">
-                        <span class="toggle-name">🛠️ 攤位升級商店</span>
-                        <span class="toggle-desc">購買後持續生效至收攤</span>
-                    </span>
-                    <span class="toggle-price" id="ui-upgrade-count">0 / 10</span>
-                </button>
-                <p class="shop-note" id="ui-shop-message" role="status"></p>
-            </div>
-        </div>
-    </div>
-
-    <section class="plan-summary" aria-label="本回合營業預估">
-        <div><span class="plan-label">預估客流</span><strong id="ui-forecast">—</strong></div>
-        <div><span class="plan-label">預估營運淨利</span><strong id="ui-forecast-net">—</strong></div>
-        <div><span class="plan-label">回本需售出</span><strong id="ui-break-even">—</strong></div>
-        <div><span class="plan-label">累計淨利／基本目標</span><strong id="ui-profit-goal">—</strong></div>
-        <p class="plan-note" id="ui-forecast-note">預估未計入突發事件及已購買的升級費。</p>
     </section>
-
     <!-- 底部預估與開始營業按鈕 -->
     <footer>
         <div class="cost-summary">
-            <div class="cost-item">🧾 本回合預估支出：<span id="ui-total-expense" class="text-neg">$700</span></div>
-            <div class="cost-item">💵 營業前剩餘資金：<span id="ui-remain-money" class="text-pos">$2,300</span></div>
+            <div class="cost-item">本回合支出<span id="ui-total-expense" class="text-neg">$700</span></div>
+            <div class="cost-item">營業前剩餘資金<span id="ui-remain-money" class="text-pos">$2,300</span></div>
         </div>
         <div class="round-controls">
             <label class="quick-round"><input type="checkbox" id="quick-round">快速結算</label>
-            <button id="btn-start-round" onclick="startRound()">🔔 開始營業 (09:00)</button>
+            <button id="btn-start-round" onclick="startRound()">開始營業 ▶ (09:00)</button>
         </div>
     </footer>
 </div>
 
+<dialog class="shop-dialog" id="plan-info" aria-label="營業分析">
+    <div class="shop-header"><h2>📊 營業分析</h2><form method="dialog"><button class="small-button">返回</button></form></div>
+    <div class="ledger">
+        <section class="goal-ticket">
+            <div class="line"><b>🎯 累計淨利／目標</b><strong id="ui-profit-goal"></strong></div>
+            <progress id="goal-meter" aria-label="淨利目標達成進度" max="3000"></progress>
+        </section>
+        <section>
+            <h3>🧾 本回合備料單</h3>
+            <div class="line"><span id="chicken-line"></span><b id="ui-stock-cost"></b></div>
+            <div class="line" id="tea-line"><span id="tea-qty"></span><b id="tea-amount"></b></div>
+            <div class="line"><span>宣傳費</span><b id="promo-amount"></b></div>
+            <div class="line total"><b>開店前還要付</b><strong class="text-neg" id="due-now"></strong></div>
+            <div class="line"><span>付完剩下的班費</span><b class="text-pos" id="cash-left"></b></div>
+        </section>
+        <section class="tips"><h3>💡 備貨提醒</h3><p id="ui-forecast-note"></p><p id="tea-hint"></p></section>
+        <a href="past-versions/雞排2-1.6.4.html" target="_blank" rel="noopener">另開 1.6.4 對照版 ↗</a>
+    </div>
+</dialog>
 <dialog class="shop-dialog" id="challenge-dialog" aria-labelledby="challenge-title">
     <div class="shop-header">
         <h2 id="challenge-title">🏫 教師挑戰碼</h2>
@@ -2013,14 +2217,14 @@
 </dialog>
 
 <dialog class="shop-dialog" id="game-menu" aria-labelledby="game-menu-heading">
-    <div class="shop-header"><h2 id="game-menu-heading">🍗 校慶祭典 · 1.6.4</h2><form method="dialog"><button class="small-button">返回</button></form></div>
+    <div class="shop-header"><h2 id="game-menu-heading">🍗 校慶祭典 · 1.7.1 雞排配紅茶</h2><form method="dialog"><button class="small-button">返回</button></form></div>
     <div class="menu-links"><button id="open-lab" class="small-button">🔬 經營研究室　<span>試算・公式・名詞</span></button><button class="small-button" id="btn-album">📖 故事圖鑑</button><button class="small-button" id="btn-titles">🏅 稱號牆</button><button class="small-button" id="btn-leaderboard">🏆 排行榜</button><button class="small-button" id="btn-challenge">教師挑戰碼</button><button class="small-button" id="menu-style">🎨 自訂攤位</button><button class="small-button" id="btn-fullscreen">全螢幕</button></div>
     <label>音效 <input id="volume" type="range" min="0" max="100" step="5"><output id="sound-level"></output></label>
     <p class="shop-note">音量調至 0 即靜音。請在第一回合購買設備前設定挑戰碼。</p>
 </dialog>
 <dialog class="shop-dialog" id="lab" aria-labelledby="lab-title">
     <div class="shop-header"><h2 id="lab-title">🔬 經營研究室</h2><form method="dialog"><button class="small-button">返回</button></form></div>
-    <nav aria-label="研究主題"><button aria-pressed="true">🍗 開店試算</button><button aria-pressed="false">⭐ 口碑實驗</button><button aria-pressed="false">📖 名詞手冊</button></nav>
+    <p class="shop-note">本研究室試算雞排；紅茶成本與收益請見紅茶卡及結算小票。</p><nav aria-label="研究主題"><button aria-pressed="true">🍗 開店試算</button><button aria-pressed="false">⭐ 口碑實驗</button><button aria-pressed="false">📖 名詞手冊</button></nav>
     <section>
         <div class="lab-line"><b id="lab-context"></b><select id="lab-sky" aria-label="試算天氣與對策"><option>☀️ 晴天</option><option>🌧️ 下雨・原價</option><option>☔ 下雨・折 $10</option></select></div>
         <div class="lab-controls">
@@ -2263,7 +2467,7 @@
                 <div>營運淨利<strong id="rep-net"></strong></div>
                 <div>目前班費<strong id="rep-total-money"></strong></div>
             </div>
-            <p id="receipt-upgrade"></p>
+            <p id="receipt-upgrade"></p><p class="shop-note" id="tea-receipt" hidden></p>
             <div class="receipt-counts">
                 <span>來客 <b id="rep-customers"></b></span>
                 <span>售出 <b id="rep-sold"></b></span>
@@ -2337,7 +2541,7 @@
                     <span id="end-wasted">0 份</span>
                 </div>
             </div>
-            <p id="end-trend"></p><p id="end-rule"></p><p id="end-memory"></p>
+            <p id="end-tea" class="shop-note"></p><p id="end-trend"></p><p id="end-rule"></p><p id="end-memory"></p>
             <p class="shop-note" id="end-rank-thresholds"></p>
             </details>
 
@@ -2382,6 +2586,69 @@
         }
         return Math.round(value);
     }
+    const TEA_CONFIG = Object.freeze({ machineCost:650, capacity:20, unitCost:10, price:25,
+        discounts:[0,5,10], conversion:[0.07,0.22,0.55], rainFactor:0.65, revision:'tea-shop-2' });
+    function teaDraws(seed, round) {
+        let n=2166136261;
+        for(const c of String(seed)+':tea:'+round) n=Math.imul(n^c.charCodeAt(0),16777619);
+        return () => { n=(n+0x6D2B79F5)|0; let t=Math.imul(n^n>>>15,n|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
+    }
+    const boardBonus = {0:8, 5:6, 10:4};
+    const boardRates = TEA_CONFIG.discounts.map((d,i) => {
+        const base = Math.round(TEA_CONFIG.conversion[i]*100);
+        return (d ? '折 $'+d : '不折')+' '+base+'% → '+(base+boardBonus[d])+'%';
+    }).join('、');
+    const TEA_GEAR = {
+        comboBoard:{name:'🪧 套餐立牌',cost:160,effect:'立牌讓更多人看見套餐。加購率變化：'+boardRates+'。'},
+        teaTank:{name:'🧊 擴充冰茶桶',cost:110,effect:'紅茶上限從 20 杯提高到 28 杯。仍需自行備貨，不增加需求。'}
+    };
+    const teaCapacity=()=>TEA_CONFIG.capacity+(state.tea.teaTank?8:0);
+    function calculateTea({sold,stock,discount,priority,weather,seed,round,comboBoard=false,extraSingles=0}) {
+        const cfg=TEA_CONFIG, draw=teaDraws(seed,round);
+        const rate=(cfg.conversion[cfg.discounts.indexOf(discount)] ?? cfg.conversion[0])+(comboBoard ? (boardBonus[discount] ?? 0)/100 : 0);
+        const singleDemand=extraSingles+Math.max(1,Math.round((3+Math.floor(draw()*6))*(weather==='rain'?cfg.rainFactor:1)));
+        const requests=[];
+        for(let i=0;i<sold;i++) { const willing=draw()<rate; const arrival=draw(); if(willing) requests.push({kind:'combo',arrival}); }
+        const comboDemand=requests.length;
+        for(let i=0;i<singleDemand;i++) requests.push({kind:'single',arrival:draw()});
+        requests.sort((a,b)=>priority==='arrival'?a.arrival-b.arrival:
+            (a.kind===priority?0:1)-(b.kind===priority?0:1)||a.arrival-b.arrival);
+        const served=requests.slice(0,stock), combos=served.filter(r=>r.kind==='combo').length;
+        const singles=served.length-combos, waste=stock-served.length;
+        const revenue=combos*(cfg.price-discount)+singles*cfg.price, cost=stock*cfg.unitCost;
+        return {stock,discount,priority,combos,singles,waste,comboDemand,singleDemand,revenue,cost,net:revenue-cost,
+            orders:sold+singles,addOn:cfg.price-discount};
+    }
+    const teaCost=()=>state.tea?.owned ? state.tea.stock*TEA_CONFIG.unitCost : 0;
+    function teaStockLimit() {
+        return clamp(Math.floor((state.money-state.stockToBuy*getUnitCost()-getPromoCost())/TEA_CONFIG.unitCost),0,teaCapacity());
+    }
+    function buyTeaMachine() {
+        if(state.isSimulating||state.tea.owned||state.money-getCurrentRoundExpense()<TEA_CONFIG.machineCost) return;
+        state.money-=TEA_CONFIG.machineCost; state.stats.totalCost+=TEA_CONFIG.machineCost;
+        state.upgradeSpend+=TEA_CONFIG.machineCost; state.tea.owned=true;
+        updateStallEquipment();
+        state.tea.stock=Math.min(10,teaStockLimit()); updateUI();
+    }
+    function setTeaOption(key,value) {
+        if(state.isSimulating||!state.tea.owned) return;
+        if(key==='stock') state.tea.stock=clamp(Math.trunc(Number(value)||0),0,teaStockLimit());
+        if(key==='discount'&&TEA_CONFIG.discounts.includes(Number(value))) state.tea.discount=Number(value);
+        if(key==='priority'&&['arrival','single','combo'].includes(value)) state.tea.priority=value;
+        updateUI();
+    }
+    function updateTeaUI() {
+        const t=state.tea,c=TEA_CONFIG,busy=state.isSimulating;
+        el('tea-buy').hidden=t.owned; el('tea-buy').disabled=busy||state.money-getCurrentRoundExpense()<c.machineCost;
+        el('tea-buy').textContent='🧊 解鎖紅茶機 '+money(c.machineCost);
+        el('tea-machine-note').textContent=t.owned?'單杯 '+money(c.price)+' · 成本 '+money(c.unitCost)+' · 限 '+teaCapacity()+' 杯':'單杯 $25 · 可搭配雞排';
+        el('tea-summary').hidden=el('tea-options').hidden=el('tea-controls').hidden=!t.owned;
+        el('tea-summary').textContent='套餐 '+money(state.price+c.price-t.discount);
+        el('tea-stock').max=teaStockLimit(); el('tea-stock').value=t.stock;
+        el('tea-discount').value=t.discount; el('tea-priority').value=t.priority;
+        for(const id of ['tea-stock','tea-discount','tea-priority']) el(id).disabled=busy;
+        el('tea-hint').textContent='搭雞排加 '+money(c.price-t.discount)+'；折越多，想加購的人越多，每杯賺得越少。備茶 '+money(teaCost())+'，剩茶不退進貨費。'+(t.priority==='single'?' 缺茶時先賣單杯，每杯收入較高。':t.priority==='combo'?' 先讓雞排客加購，不另加人氣。':'');
+    }
     const UNIT_COST = 35;
     const BASE_CAPACITY = 60;
     const PERIODS = [
@@ -2395,7 +2662,7 @@
     const MAX_ROUNDS = PERIODS.length;
     const PROFIT_GOAL = 3000;
     const RANK_FLOORS = { A: 4500, S: 6700, SSS: 8000 };
-    const LEADERBOARD_KEY = 'shiliu-chicken-leaderboard-v1';
+    const LEADERBOARD_KEY = 'shiliu-chicken-tea-leaderboard-v1.7';
     const SCORE_LIMIT = 10;
     const DEFAULT_PLAYER = '匿名玩家';
     const LUNCH_ROUNDS = [3, 4];
@@ -2412,6 +2679,7 @@
         fryer: { name: '🔥 雙槽大型油炸鍋', cost: 650, effect: '每回合產能 +30 份，可與工作台疊加', capacity: 30 }
     };
     const PROMOTIONS = {
+        teaFlash:{name:'🧋 冰茶快閃',cost:65,teaOnly:true,effect:'晴天多 6 位紅茶單點客，雨天多 2 位。占用本輪宣傳，茶賣完就無法多賣。'},
         flyer: { name: '🗒️ 班級傳單', cost: 85, effect: '固定多 4 位顧客，下雨也有效', customers: 4, reputation: 1, referrals: 1 },
         broadcast: { name: '📢 校園廣播', cost: 145, effect: '本回合人氣暫時 +16，最高 100', temporaryPopularity: 16, reputation: 2, referrals: 2 },
         demo: { name: '🍗 現炸品質展示', cost: 125, effect: '抵銷最多 $5 的高價影響，有胡椒鹽時最多 $4，照原價收款', priceRelief: 5, combinedLimit: 10, reputation: 1, referrals: 3 },
@@ -2498,7 +2766,7 @@
         if(run.theme===NIGHT && FESTIVALS[NIGHT].count(run.rounds)>=2) return 12;
         const rs=run.rounds, last=rs.at(-1), sold=rs.reduce((n,r)=>n+r.sold,0);
         const team=rs.filter(r=>r.questWon).map(r=>r.guest);
-        return [!sold,run.wasted>=65,run.profit<0,run.rank==='SSS',team.includes(1)&&last.popularity>=75,
+        return [!sold&&!rs.some(r=>r.tea?.singles),run.wasted>=65,run.profit<0,run.rank==='SSS',team.includes(1)&&last.popularity>=75,
             team.includes(0)&&last.sold>0&&!last.wasted,team.length===2,sold>=120&&!run.wasted,last.popularity>=95,
             rs[2].promiseKept && rs[2].route===1,rs[2].promiseKept && rs[2].route===2 && last.popularity>=65,true].findIndex(Boolean);
     }
@@ -2559,7 +2827,7 @@
         level();
         el('volume').oninput=e=>{
             volume=Number(e.target.value);level();
-            try {localStorage.setItem('stall-volume',volume);}catch{}
+            try {localStorage.setItem('stall-tea-volume-v1.7',volume);}catch{}
         };
         el('volume').onchange=()=>sound([523,659,784]);
     }
@@ -2575,7 +2843,7 @@
         el('invite').showModal();
     }
     let audioCtx,volume=0;
-    try {volume=clamp(Number(localStorage.getItem('stall-volume'))||0,0,100);} catch {}
+    try {volume=clamp(Number(localStorage.getItem('stall-tea-volume-v1.7'))||0,0,100);} catch {}
     function sound(notes) {
         if(!volume || !window.AudioContext) return;
         try {
@@ -2844,7 +3112,7 @@
         strip.append(...guests.map(guestPortrait));
         host.prepend(strip);
     }
-    const STYLE_KEY = 'shiliu-stall-look-v1';
+    const STYLE_KEY = 'shiliu-stall-tea-look-v1.7';
     const SIGN_COLORS = [
         ['芒果','#ffb703','#412819'],['櫻桃','#bc2948','#fff'],['薄荷','#087d70','#fff'],
         ['海洋','#245da8','#fff'],['葡萄','#7945a6','#fff'],['蜜桃','#ffacc1','#481d33']
@@ -3035,7 +3303,7 @@
                 const refund=(magic+(sky?Math.min(waste-magic,perk('rainRecovery')):0))*unit;
                 const festival=festivalCash(sold,waste,ctx.effectivePrice,Math.max(0,state.money-stock*unit-ctx.promoCost));
                 const revenue=sold*ctx.effectivePrice;
-                return {sold,waste,refund,festival,revenue,net:revenue-stock*unit-ctx.promoCost+refund+festival};
+                return {sold,waste,refund,festival,revenue,net:revenue-stock*unit-(state.promoId==='teaFlash'?0:ctx.promoCost)+refund+festival};
             }
             const {sold,waste,refund,festival,revenue,net}=ledger(q);
             write('pv',money(price));write('fv',pop);write('qv',q+' 份');
@@ -3329,6 +3597,7 @@
     // 初始化 / 重置遊戲狀態
     function initState() {
         state = {
+            tea: {owned:false,stock:0,discount:5,priority:'arrival',seed:challengeCode || crypto.getRandomValues(new Uint32Array(1))[0]},
             round: 1, // 1 ~ 6 (09:00 ~ 15:00)
             festival: festivalDay(challengeCode), sellouts: 0, taps: 0,
             money: INITIAL_MONEY,
@@ -3362,17 +3631,22 @@
         refreshFestival();
     }
 
-    function renderStallEquipment(scene, installed) {
+    function renderStallEquipment(scene, installed, teaOwned, teaGear=[]) {
+        for(const part of scene.querySelectorAll('[data-tea-gear]'))
+            part.toggleAttribute('hidden', !teaOwned || !teaGear.includes(part.dataset.teaGear));
+        scene.querySelector('[data-warmer]').setAttribute('transform',teaOwned
+            ? 'translate(187 80) scale(.44 1)' : 'translate(162 80)');
         for (const part of scene.querySelectorAll('[data-stall-upgrade], [data-stall-base]')) {
             const upgrade = part.dataset.stallUpgrade;
-            const visible = upgrade ? installed.has(upgrade) : !installed.has(part.dataset.stallBase);
+            const visible = upgrade === 'tea' ? teaOwned : upgrade ? installed.has(upgrade) : !installed.has(part.dataset.stallBase);
             part.toggleAttribute('hidden', !visible);
         }
     }
 
     function updateStallEquipment() {
-        renderStallEquipment(el('stall-scene'), state.upgrades);
-        const equipped = [...state.upgrades].map((id) => UPGRADES[id].name).join('、');
+        const gear=Object.keys(TEA_GEAR).filter(id=>state.tea[id]);
+        renderStallEquipment(el('stall-scene'), state.upgrades, state.tea.owned, gear);
+        const equipped = [...state.upgrades].map((id) => UPGRADES[id].name).concat(state.tea.owned ? ['冰鎮紅茶機',...gear.map(id=>TEA_GEAR[id].name)] : []).join('、');
         el('stall-equipment').textContent = equipped
             ? '攤位已裝設 ' + equipped + '。'
             : '攤位有單槽油炸鍋、展示櫃和紅白棚頂。';
@@ -3398,12 +3672,12 @@
     }
 
     function getStockLimit() {
-        const affordable = Math.floor((state.money - getPromoCost()) / getUnitCost());
+        const affordable = Math.floor((state.money - getPromoCost() - teaCost()) / getUnitCost());
         return clamp(affordable, 0, getMaxCapacity());
     }
 
     function getCurrentRoundExpense() {
-        return state.stockToBuy * getUnitCost() + getPromoCost();
+        return state.stockToBuy * getUnitCost() + getPromoCost() + teaCost();
     }
 
     // 顯示浮動提示動畫
@@ -3435,14 +3709,29 @@
     }
 
     function promoAvailable(promo, round = state.round) {
+        if(promo.teaOnly) return state.tea.owned;
         return !promo.lunchOnly || LUNCH_ROUNDS.includes(round);
     }
 
     function choosePromo(id) {
         if (state.isSimulating) return;
         const promo = id === state.promoId ? NO_PROMO : (PROMOTIONS[id] ?? NO_PROMO);
-        if (!promoAvailable(promo) || state.stockToBuy * getUnitCost() + getPromoCost(promo) > state.money) return;
+        if (!promoAvailable(promo) || state.stockToBuy * getUnitCost() + getPromoCost(promo) + teaCost() > state.money) return;
         state.promoId = promo === NO_PROMO ? null : id;
+        updateUI();
+    }
+
+    function buyTeaGear(id) {
+        const item=TEA_GEAR[id];
+        if(!item || !state.tea.owned || state.tea[id] || state.isSimulating ||
+            item.cost>state.money-getCurrentRoundExpense()) return;
+        state.tea[id]=true;
+        state.money-=item.cost;
+        state.stats.totalCost+=item.cost;
+        state.upgradeSpend+=item.cost;
+        updateStallEquipment();
+        el('upgrade-message').textContent='已裝設 '+item.name;
+        sound([330,494,659]);
         updateUI();
     }
 
@@ -3512,7 +3801,7 @@
 
     function updateShop() {
         const budget = state.money - getCurrentRoundExpense();
-        const promoBudget = state.money - state.stockToBuy * getUnitCost();
+        const promoBudget = state.money - state.stockToBuy * getUnitCost() - teaCost();
         el('upgrade-budget').textContent = `可用 ${money(budget)} · 剩 ${MAX_ROUNDS - state.round + 1} 個營業回合`;
         el('promo-budget').textContent = `宣傳可用 ${money(promoBudget)} · 目前 ${PROMOTIONS[state.promoId]?.name ?? '未宣傳'}`;
         el('cancel-promo').disabled = state.isSimulating || state.promoId === null;
@@ -3521,11 +3810,17 @@
         for (const button of el('promo-options').children) {
             const id = button.dataset.choice;
             const promo = PROMOTIONS[id];
+            if(promo.teaOnly) {
+                button.hidden=!state.tea.owned;
+                button.style.display=button.hidden?'none':'';
+            }
             const cost = getPromoCost(promo);
             const selected = id === state.promoId;
             const available = promoAvailable(promo);
             const hint = button.querySelector('.return-hint');
-            if (available) {
+            if(promo.teaOnly) {
+                hint.textContent='目前備 '+state.tea.stock+' 杯。'+(repeatPromo(id)?'重複宣傳，新增單點客減半。':'若原本就會完售，先考慮其他宣傳。');
+            } else if (available) {
                 const visitors = calculateDemand(forecastPlan(makeRoundPlan(id)));
                 const gain = visitors - baseline;
                 hint.textContent = `目前售價下，晴天預估多 ${gain} 人` +
@@ -3545,6 +3840,18 @@
 
         for (const button of el('upgrade-options').children) {
             const id = button.dataset.choice;
+            if(TEA_GEAR[id]) {
+                const gear=TEA_GEAR[id], owned=state.tea[id];
+                button.hidden=!state.tea.owned;
+                button.style.display=button.hidden?'none':'';
+                button.disabled=state.isSimulating||button.hidden||!!owned||gear.cost>budget;
+                button.classList.toggle('purchased',!!owned);
+                button.lastElementChild.textContent=money(gear.cost)+(owned?' · 已擁有':gear.cost>budget?' · 資金不足':' · 購買');
+                button.querySelector('.return-hint').textContent=owned?'':id==='comboBoard'
+                    ? '折扣越大，原本就想加購的人越多，立牌能多吸引的人就越少。留意剩餘杯數。'
+                    : '若多賣的都是折 $5 套餐，需多賣 11 杯回本。剩茶仍報廢。';
+                continue;
+            }
             const item = UPGRADES[id];
             const owned = state.upgrades.has(id);
             const cost=themePrice(id);
@@ -3574,6 +3881,7 @@
                 : 0,
             promoName: promo.name,
             promoCost: getPromoCost(promo),
+            teaCost: teaCost(),
             stockCost: state.stockToBuy * getUnitCost(),
             unitCost: getUnitCost(),
             upgradeSpend: state.upgradeSpend,
@@ -3622,24 +3930,43 @@
         const projected = forecastPlan(plan);
         const low = calculateDemand(projected, 0.92);
         const high = calculateDemand(projected, 1.08);
-        const cost = plan.stockCost + plan.promoCost;
+        const cost = plan.stockCost + plan.promoCost + (plan.teaCost || 0);
         const forecastNet=demand=>{
             const sold=Math.min(demand,state.stockToBuy);
-            return sold*state.price-cost+festivalCash(sold,state.stockToBuy-sold,state.price);
+            return sold*state.price-(plan.stockCost+(state.promoId==='teaFlash'?0:plan.promoCost))+festivalCash(sold,state.stockToBuy-sold,state.price);
         };
         const lowNet=forecastNet(low);
         const highNet=forecastNet(high);
         let breakEven=0;
         while(breakEven<=state.stockToBuy && forecastNet(breakEven)<0) breakEven++;
         el('ui-forecast').textContent = `${low}–${high} 人`;
-        el('ui-forecast-net').textContent = lowNet === highNet ? money(lowNet) : `${money(lowNet)} 至 ${money(highNet)}`;
-        el('ui-break-even').textContent = cost===0?'—':breakEven>state.stockToBuy?'完售仍虧損':breakEven+' 份';
+        el('ticket-round').textContent=hourLabel(state.round-1);
+        const net=el('ui-forecast-net');
+        net.textContent=lowNet===highNet ? money(lowNet) : money(lowNet)+' ～ '+money(highNet);
+        net.classList.toggle('loss',lowNet<0);
+        const qty=state.stockToBuy;
+        el('ui-break-even').textContent=!qty && !plan.promoCost?'—':breakEven>qty?'完售仍虧損':breakEven+' 份';
+        const advice=el('stock-advice');
+        advice.toggleAttribute('data-alert',qty<low||qty>high||breakEven>qty);
+        advice.textContent=!qty?'尚未備雞排':breakEven>qty?'完售仍虧，檢查售價':
+            qty<low?'可能缺 '+(low-qty)+'～'+(high-qty)+' 份':
+            qty>high?'可能剩 '+(qty-high)+'～'+(qty-low)+' 份':'✓ 備貨落在預估範圍';
         el('ui-profit-goal').textContent = `${money(state.stats.totalRevenue - state.stats.totalCost)} / ${money(PROFIT_GOAL)}`;
         let hint = '備貨預估以未下雨為準，包含已排定活動。營運淨利不含升級費。';
-        if (state.stockToBuy === 0 && state.promoId !== null) hint += '請先備貨或取消宣傳。';
+        if (state.promoId !== null && (state.promoId==='teaFlash' ? !state.tea.stock : !state.stockToBuy)) hint += '請先備貨或取消宣傳。';
         else if (state.stockToBuy > high) hint += '目前備貨高於預估客流，可能有剩料。';
         else if (state.stockToBuy > 0 && state.stockToBuy < low) hint += '目前備貨偏少，可能提早售完。';
+        el('goal-meter').value=Math.max(0,state.money-INITIAL_MONEY);
+        el('chicken-line').textContent='雞排 '+state.stockToBuy+' 份 × '+money(plan.unitCost);
+        el('tea-line').style.display=state.tea.owned?'flex':'none';
+        el('tea-qty').textContent='紅茶 '+state.tea.stock+' 杯 × '+money(TEA_CONFIG.unitCost);
+        el('tea-amount').textContent=money(teaCost());
+        el('promo-amount').textContent=money(plan.promoCost);
+        el('due-now').textContent=money(cost);
+        el('cash-left').textContent=money(state.money-cost);
         el('ui-forecast-note').textContent=themeNote()+'。'+hint;
+        el('tea-hint').hidden=!state.tea.owned;
+        if(state.tea.owned) el('ui-forecast-note').textContent+=' 紅茶設備不計入太空展件數及維護費。';
     }
 
     function updatePeriodStrip() {
@@ -3773,14 +4100,15 @@
     }
 
     function updateUI() {
+        updateTeaUI();
         const hour = hourLabel(state.round - 1);
         const cap = getMaxCapacity();
         const unitCost = getUnitCost();
         const plan = makeRoundPlan();
-        const cost = plan.stockCost + plan.promoCost;
+        const cost = plan.stockCost + plan.promoCost + (plan.teaCost || 0);
         const remaining = state.money - cost;
         const canPlan = !state.isSimulating;
-        el('btn-challenge').disabled = !canPlan || state.round !== 1 || state.upgrades.size>0;
+        el('btn-challenge').disabled = !canPlan || state.round !== 1 || (state.upgrades.size>0 || state.tea.owned);
         el('btn-challenge').textContent = challengeCode ? '碼 ' + challengeCode : '教師挑戰碼';
         el('btn-challenge').classList.toggle('active', !!challengeCode);
         el('forecast-sky').hidden = !canPlan;
@@ -3807,13 +4135,13 @@
         el('ui-price-eval').textContent = adjustedPrice <= 55 ? '平價' : adjustedPrice <= 68 ? '適中' : adjustedPrice <= 80 ? '偏高' : '高價';
 
         el('btn-promo').classList.toggle('active', state.promoId !== null);
-        el('ui-promo-name').textContent = plan.promoName;
-        el('ui-promo-price').textContent = money(plan.promoCost);
-        el('ui-upgrade-count').textContent = `${state.upgrades.size} / ${Object.keys(UPGRADES).length}`;
+        el('ui-promo-name').textContent = state.promoId ? plan.promoName : '';
+        el('ui-promo-price').textContent = state.promoId ? ' '+money(plan.promoCost) : '';
+        el('ui-upgrade-count').textContent = `${state.upgrades.size+Object.keys(TEA_GEAR).filter(id=>state.tea[id]).length} / ${Object.keys(UPGRADES).length+(state.tea.owned?2:0)}`;
         const canBuyStock = canPlan && getStockLimit() > 0;
         el('btn-fill-stock').disabled = !canBuyStock;
         el('btn-clear-stock').disabled = !canPlan || state.stockToBuy === 0;
-        el('btn-promo').disabled = !canPlan;
+        el('analysis-open').disabled=el('btn-promo').disabled = !canPlan;
         el('btn-upgrades').disabled = !canPlan;
         el('btn-schedule').disabled = !canPlan;
         el('btn-weather').disabled = !canPlan;
@@ -3839,9 +4167,9 @@
 
         document.querySelectorAll('.btn-step').forEach((button) => { button.disabled = !canPlan; });
         const start = el('btn-start-round');
-        start.disabled = !canPlan || remaining < 0 || (state.stockToBuy === 0 && state.promoId !== null);
+        start.disabled = !canPlan || remaining < 0 || (state.promoId !== null && (state.promoId==='teaFlash' ? !state.tea.stock : !state.stockToBuy));
         start.textContent = canPlan
-            ? `${state.stockToBuy > 0 ? '🔔 開始營業' : '略過本時段'}（${hour}）`
+            ? `${state.stockToBuy > 0 || state.tea.stock > 0 ? '開始營業 ▶' : '略過本時段'}`
             : '回合進行中';
 
         if (canPlan) {
@@ -3933,7 +4261,7 @@
                 },
                 {
                     title: '花 $200 緊急加碼送冰紅茶',
-                    hint: '花費 $200 班費，成功留住所有顧客且人氣 +8',
+                    hint: '花 $200 向飲料攤買贈飲，留住顧客且人氣 +8；不使用自家紅茶庫存',
                     condition: (ctx) => state.money >= 200,
                     apply: (ctx) => {
                         state.money -= 200;
@@ -4107,8 +4435,9 @@
     }
 
     function setChallenge(code) {
-        if (state.round !== 1 || state.isSimulating || state.upgrades.size) return;
+        if (state.round !== 1 || state.isSimulating || state.upgrades.size || state.tea.owned) return;
         challengeCode = code;
+        state.tea.seed=code || crypto.getRandomValues(new Uint32Array(1))[0];
         challengeDay = code ? buildChallenge(code) : null;
         state.festival = festivalDay(code);
         decorate(el('festival-decor'), state.festival.theme);
@@ -4125,8 +4454,8 @@
     function startRound() {
         if (state.isSimulating) return;
         const plan = makeRoundPlan();
-        const expense = plan.stockCost + plan.promoCost;
-        if (expense > state.money || (plan.availableStock === 0 && plan.promoCost > 0)) return;
+        const expense = plan.stockCost + plan.promoCost + (plan.teaCost || 0);
+        if (expense > state.money || (plan.promoCost > 0 && (state.promoId==='teaFlash' ? !state.tea.stock : !plan.availableStock))) return;
 
         plan.forecast = forecastRange(forecastPlan(plan));
         const period = PERIODS[state.round - 1];
@@ -4279,14 +4608,20 @@
             '集點卡': sold >= 25 ? perk('repeatPopularity') : 0
         };
 
-        const revenue = sold * ctx.effectivePrice;
+        const extraSingles=state.promoId==='teaFlash' ? (ctx.weather==='rain'?2:6)*(repeatPromo('teaFlash') ? 0.5 : 1) : 0;
+        const tea=state.tea.owned ? calculateTea({extraSingles,comboBoard:state.tea.comboBoard,sold,stock:state.tea.stock,discount:state.tea.discount,priority:state.tea.priority,weather:ctx.weather,seed:state.tea.seed,round:state.round}) : null;
+        if(tea) {
+            tea.flashCost=state.promoId==='teaFlash'?ctx.promoCost:0;
+            tea.extraSingles=extraSingles;
+        }
+        const revenue = sold * ctx.effectivePrice + (tea?.revenue || 0);
         const magicRecovery=hasHelper(7)?Math.min(wasted,2):0;
         const magicRefund=magicRecovery*ctx.unitCost;
         const rainRefund=ctx.weather==='rain'?Math.min(wasted-magicRecovery,perk('rainRecovery'))*ctx.unitCost:0;
         const refund=magicRefund+rainRefund;
         const festivalDelta=festivalCash(sold,wasted,ctx.effectivePrice);
         state.money+=festivalDelta;
-        const cost = ctx.stockCost + ctx.promoCost + ctx.extraCost - refund - festivalDelta;
+        const cost = ctx.stockCost + ctx.promoCost + ctx.extraCost + (ctx.teaCost || 0) - refund - festivalDelta;
         const contributions=[
             !skipped&&hasHelper(0)?2:0,
             reputation['外星夥伴'],
@@ -4298,6 +4633,7 @@
             magicRefund
         ];
         state.currentRoundData = {
+            tea,
             contributions,
             guest: sold ? state.festival.guests[state.round-1] : null,
             customers,
@@ -4558,6 +4894,7 @@
         state.stats.totalCost += (data.extraCost || 0)-data.refund;
         state.stats.totalCustomers += data.customers;
         state.stats.totalWasted += data.wasted;
+        state.stats.teaWasted=(state.stats.teaWasted||0)+(data.tea?.waste||0);
         data.promiseKept=state.round===3 && (state.route===1 ? data.sold>=40 : state.route===2 && state.price<=65 && data.sold>=20);
         data.highlights = roundHighlights(data, oldPop);
         if(state.round===3 && state.route) data.highlights.push(data.promiseKept?'約定達成！第 5 輪 會有回頭客。':'未達成約定，第 5 輪沒有追加來客。');
@@ -4611,7 +4948,7 @@
         document.getElementById('rep-sold').textContent = `${data.sold} 份`;
         el('rep-wasted').textContent = data.wasted+' 份';
         el('rep-revenue').textContent = `${data.revenue > 0 ? '+' : ''}${money(data.revenue)}`;
-        el('rep-stock-cost').textContent = money(-data.stockCost);
+        el('rep-stock-cost').textContent = money(-data.stockCost-(data.tea?.cost||0));
         el('rep-promo-cost').textContent = money(-data.promoCost);
         el('rep-extra-cost').textContent = money(-data.eventCost);
         el('rep-festival').textContent=(data.festivalDelta>0?'+':'')+money(data.festivalDelta);
@@ -4644,6 +4981,11 @@
                 (data.sampled > 0 ? `另有 ${data.sampled} 份用於試吃。` : '') +
                 (data.wasted > 0 ? `報廢食材成本 ${money(data.wasted * data.unitCost-data.refund)}，已列入進貨成本。` : ''));
 
+        el('tea-receipt').hidden=!data.tea;
+        if(data.tea) { const t=data.tea;
+            el('tea-receipt').textContent='🧋 套餐 '+t.combos+' 組 · 單賣 '+t.singles+' 杯 · 剩 '+t.waste+' 杯（成本 '+money(t.waste*TEA_CONFIG.unitCost)+' 已含進貨費） · 紅茶增量營運收益 '+money(t.net-t.flashCost)+'，未扣設備。'+(t.flashCost?' 快閃新增 '+t.extraSingles+' 位單點需求，已扣宣傳費。':'');
+            if(data.skipped) el('report-plan-summary').textContent='本輪未賣雞排，紅茶獨立結算。';
+        }
         const nextBtn = document.getElementById('btn-next-round');
         nextBtn.textContent = state.round >= MAX_ROUNDS ? '🎬 揭曉本局結局' : '進入下一時段 ➡️';
 
@@ -4686,6 +5028,7 @@
         state.isSimulating = false;
         updatePeriodStrip();
 
+        state.tea.stock=Math.min(state.tea.stock,teaStockLimit());
         state.stockToBuy = Math.min(state.stockToBuy, getStockLimit());
 
         document.getElementById('status-ticker').textContent = '📢 準備階段：請設定本時段進貨與售價';
@@ -4702,6 +5045,7 @@
 
     function recordRound(data) {
         state.rounds.push({
+            tea:data.tea, teaOwned:state.tea.owned, teaGear:Object.keys(TEA_GEAR).filter(id=>state.tea[id]), revenue:data.revenue, net:data.net,
             route:state.route, promiseKept:data.promiseKept, contributions:data.contributions,
             guest: data.guest, questWon: data.questWon, highlights: data.highlights, look: {...look},
             stock: state.stockToBuy,
@@ -4726,6 +5070,7 @@
         const completedAt = Date.now();
         const profit = state.money - INITIAL_MONEY;
         const run = {
+            version:'1.7.1', teaRevision:TEA_CONFIG.revision, teaWasted:state.stats.teaWasted||0,
             theme: state.festival.theme,
             challengeCode,
             id: `${completedAt}-${Math.random().toString(36).slice(2)}`,
@@ -4822,7 +5167,7 @@
         el('btn-replay-latest').disabled = !archive.latest;
         el('btn-clear-records').disabled = !archive.latest && !archive.scores.length && !archive.titles.length;
         el('leaderboard-storage').textContent = canSaveArchive
-            ? '成績儲存在這個瀏覽器。前 10 名及最近一局可重播。'
+            ? '1.7.1獨立紀錄（含紅茶收益）；評級沿用舊門檻，請勿與 1.6.4 混榜。'
             : '此預覽無法寫入瀏覽器儲存，成績只保留到這個頁面關閉。';
         const rows = visible.map(run => {
             const index=archive.scores.indexOf(run);
@@ -4943,7 +5288,7 @@
         const weather = round.weather === 'rain' ? '🌧️ 雨天' : '☀️ 未下雨';
         const skipped = round.stock === 0;
 
-        renderStallEquipment(stall, installed);
+        renderStallEquipment(stall, installed, !!round.teaOwned,round.teaGear);
         paintLook(stall,normalizeLook(round.look));
         paintFame(stall,round.popularity);
         renderCrew(el('replay-scene'),run.rounds.slice(0,step),round.guest,'重播中 · '+round.sold+' 份售出');
@@ -4953,7 +5298,8 @@
         setRainEffect(round.weather === 'rain', el('replay-weather'));
         el('replay-step').textContent = `第 ${step + 1}/${run.rounds.length} 回合 · ${festivalHours(run.theme,step)}–${festivalHours(run.theme,step+1)} ${periodName(step,run.theme)}`;
         el('replay-scene-status').textContent = weather + (skipped ? ' · 本回合未營業' : ' · 營業中');
-        const note = [round.choice ? `選擇：${round.choice}。` : '', round.note,
+        const teaNote=round.tea ? '紅茶：套餐 '+round.tea.combos+'、單賣 '+round.tea.singles+'、報廢 '+round.tea.waste+'；增量營運收益 '+money(round.tea.net-(round.tea.flashCost||0))+'。' : '';
+        const note = [teaNote, round.choice ? `選擇：${round.choice}。` : '', round.note,
             ...(round.highlights ?? [])].filter(Boolean).join(' ');
         el('replay-event').hidden = !note;
         el('replay-event').textContent = note;
@@ -5157,7 +5503,7 @@
         const [color,bg,fg] = SIGN_COLORS[shop.color];
         const [outfit,apron,hat] = OUTFITS[shop.outfit];
         const [roofName,roofColor]=ROOF_COLORS[shop.roof];
-        const lines = ['石榴雞排大亨｜'+f.name+'・'+challenge, shop.name+'｜'+color+'招牌・'+roofName+'屋頂・'+outfit+'造型',name+'｜'+run.rank+' 級・'+style,
+        const lines = ['石榴雞排大亨 1.7.1｜'+f.name+'・'+challenge, shop.name+'｜'+color+'招牌・'+roofName+'屋頂・'+outfit+'造型',name+'｜'+run.rank+' 級・'+style,
             '淨利 '+money(run.profit)+'，售出 '+sold+' 份，人氣 '+popularity+'/100',stamp,guest,memory];
         const [icon,endingName,endingCopy]=ENDINGS[run.ending];
         lines.push(icon+' '+endingName+' · '+endingCopy);
@@ -5175,7 +5521,7 @@
         box(0,0,960,1080,ink);
         box(12,12,936,1056,'#fffae9');
         box(12,12,936,158,f.color);
-        label('石榴國中  /  校慶紀念票     '+icon+' '+endingName,58,76,32,'#fff');
+        label('1.7.1 / 校慶紀念票     '+icon+' '+endingName,58,76,32,'#fff');
         label(f.icon+' '+f.name,55,140,50,'white');
         label(challenge,900,130,32,'#fff',380,'right');
         // 保留攤位的條紋棚頂與最後一回合的造型。
@@ -5276,6 +5622,9 @@
         el('btn-end-titles').textContent = '稱號牆 ' + count + ' / ' + titleTotal;
         const finalNetProfit = state.money - INITIAL_MONEY;
         const { totalRevenue, totalCost, totalCustomers, totalWasted } = state.stats;
+        const teaRounds=state.rounds.filter(r=>r.tea), teaSales=teaRounds.reduce((n,r)=>n+r.tea.singles+r.tea.combos,0);
+        const orders=state.rounds.reduce((n,r)=>n+r.sold+(r.tea?.singles||0),0);
+        el('end-tea').textContent='1.7.1 評級沿用舊門檻，與原版分榜。'+(teaRounds.length?' 紅茶售出 '+teaSales+' 杯、報廢 '+(state.stats.teaWasted||0)+' 杯；紅茶直接淨貢獻 '+money(teaRounds.reduce((n,r)=>n+r.tea.net-(r.tea.flashCost||0),0)-TEA_CONFIG.machineCost-Object.keys(TEA_GEAR).reduce((sum,id)=>sum+(state.tea[id]?TEA_GEAR[id].cost:0),0))+'（含紅茶設備及快閃費，未估間接影響）。客單價 '+money(orders?Math.round(totalRevenue/orders):0)+'。':' 本局未投資紅茶。');
 
         document.getElementById('end-revenue').textContent = `$${totalRevenue.toLocaleString()}`;
         document.getElementById('end-cost').textContent = `$${totalCost.toLocaleString()}`;
@@ -5430,6 +5779,7 @@
             el('btn-fullscreen').textContent = document.fullscreenElement ? '退出全螢幕' : '全螢幕';
         });
         buildShopOptions('promo-options', PROMOTIONS, choosePromo);
+        buildShopOptions('upgrade-options', TEA_GEAR, buyTeaGear);
         buildShopOptions('upgrade-options', UPGRADES, buyUpgrade);
         el('btn-promo').addEventListener('click', () => {
             updateShop();

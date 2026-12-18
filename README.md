@@ -32,5 +32,17 @@
 - [主簡報｜從想法到遊戲](https://andrewkotw.github.io/ai-vibe-coding-teaching/)
 - [AI 遊戲設計企劃單](https://andrewkotw.github.io/ai-vibe-coding-teaching/ai-game-design-form.html)
 - [石榴雞排大亨｜原版試玩](https://andrewkotw.github.io/ai-vibe-coding-teaching/code_artifact.html)
-- [石榴雞排大亨 1.6.4｜雞排2 試玩](https://andrewkotw.github.io/ai-vibe-coding-teaching/%E9%9B%9E%E6%8E%922.html?v=1.6.4)
+- [石榴雞排大亨 1.7.1｜雞排2 試玩](https://andrewkotw.github.io/ai-vibe-coding-teaching/%E9%9B%9E%E6%8E%922.html?v=1.7.1)
 - [Vibe Coding 入門簡報](https://andrewkotw.github.io/ai-vibe-coding-teaching/Vibe-Coding-%E5%85%A5%E9%96%80%E7%B0%A1%E5%A0%B1.html)
+
+
+## 雞排2：1.7.1 雞排配紅茶（最新版）
+
+- [最新版遊戲原始檔](雞排2.html) · [歷代版本](past-versions/) · [遊玩 1.6.4](https://andrewkotw.github.io/ai-vibe-coding-teaching/past-versions/%E9%9B%9E%E6%8E%922-1.6.4.html)
+- 紅茶固定單價 $25、成本 $10；紅茶機 $650，每回合最多 20 杯，擴充後 28 杯。可調備貨、套餐折扣（$0／$5／$10）與缺茶供應偏好。
+- 1.7 使用獨立的本機紀錄與排行榜；評級暫沿用原門檻，含紅茶收益，不與 1.6.4 混榜。
+### 1.7.1 紅茶專屬選項
+
+解鎖紅茶機後，從「宣傳活動」選冰茶快閃（原價 $65，晴天增加 6 位單點需求，雨天 2 位），或到「攤位升級」選購套餐立牌（$160，不折、折 $5、折 $10 時，加購率分別提高 8、6、4 個百分點）與擴充冰茶桶（$110，上限增加 8 杯）。兩件設備獨立計算，不影響太空展件數與維護費。
+
+以 `node scripts/test-tea-shop.cjs` 重跑各 1,000 組固定情境。快閃比較同一輪相同備貨與不宣傳的差額，設備比較連續六輪與不購買的差額，均已扣費。茶桶組每輪備滿 28 杯，對照組 20 杯。這項測試只比較紅茶直接收益，未納入排擠其他投資的影響。舊版兩輪平衡報告未涵蓋這三項新增選擇。
