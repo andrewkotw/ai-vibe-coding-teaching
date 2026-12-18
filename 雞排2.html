@@ -1274,7 +1274,7 @@
         .text-pos { color: #16a34a; }
         .text-neg { color: #dc2626; }
 
-        #modal-gameover .modal-box { width:min(620px,94vw); }
+        #modal-gameover .modal-box { width:min(700px,94vw); max-width:700px; }
         #modal-gameover .modal-body { padding:14px 16px; gap:10px; }
         #modal-gameover .end-header { background:#543522; justify-content:space-between; font-size:1rem; }
         #end-shop { font-size:.85rem; color:#ffdf93; overflow-wrap:anywhere; }
@@ -1293,9 +1293,39 @@
         #modal-gameover #new-titles { color:#087160; font-size:.8rem; }
         #end-details { border-block:1px dashed #ccb59a; font-size:.85rem; }
         #end-details summary { cursor:pointer; padding:8px 4px; font-weight:bold; }
-        #end-details .report-grid { margin-bottom:6px; gap:5px; padding:9px 12px; }
-        #end-details .report-row:last-child { font-size:.95rem; font-weight:bold; }
-        #end-details p { margin:3px 0; line-height:1.4; }
+        .end-ledger {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:3px 0 12px}
+        .end-ledger section {border:3px solid var(--border-color);border-radius:11px;overflow:hidden;background:#fffaf0}
+        .end-ledger.no-tea {grid-template-columns:1fr}
+        @media(min-width:701px){
+            .end-ledger.no-tea dl {display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+            .end-ledger.no-tea dl div:nth-child(2) {border-top:0}
+        }
+        .end-ledger h3 {font-size:.91rem;background:#ffcf69;border-bottom:2px solid var(--border-color);padding:6px 11px}
+        #end-tea h3 {background:#bde8dc}
+        .end-ledger dl {padding:3px 11px}
+        .end-ledger dl div {display:flex;justify-content:space-between;gap:6px;padding:5px 0;font-weight:700}
+        .end-ledger dl div+div {border-top:1px dashed #d8b895}
+        .end-ledger dd {margin:0;font-weight:900;font-variant-numeric:tabular-nums}
+        .end-ledger small,#end-details .end-note {display:block;color:#76543b;font-size:.76rem;line-height:1.5;padding:4px 11px 8px}
+        #end-tea-net {color:#076957}
+        #end-tea-net.text-neg {color:#b72c20}
+        #end-details h4 {font-size:.84rem;margin-bottom:6px}
+        .end-progress {display:grid;grid-template-columns:1.15fr 1fr;gap:16px;border-block:1px dashed #d4b38d;padding:10px 0}
+        #end-trend,#end-rank-thresholds {display:flex;gap:4px;text-align:center;font-size:.73rem;font-weight:bold}
+        #end-trend span,#end-rank-thresholds span {flex:1;display:grid;gap:3px}
+        #end-trend span {grid-template-rows:auto 32px auto}
+        #end-trend i {align-self:end;background:#299789;border:1px solid #185d53;border-radius:3px 3px 0 0;min-height:2px}
+        #end-trend span:first-child i {background:#c8b290;border-color:#937556}
+        #end-rank-thresholds span {padding:7px 0;background:#f1e7d8;border:2px solid transparent;border-radius:7px}
+        #end-rank-thresholds b {font-size:1rem}
+        #end-rank-thresholds [aria-current] {background:#ffcf69;border-color:var(--border-color)}
+        #end-details .end-note {padding:5px 0 0}
+        #end-rule,#end-memory {margin:8px 0;font-size:.8rem}
+        #end-unlocks {display:flex;flex-wrap:wrap;gap:5px}
+        #end-unlocks span {background:#ffedba;border:1px solid #be8c4c;border-radius:6px;padding:3px 7px;font-weight:bold;font-size:.77rem}
+        @media(max-width:700px) {
+            .end-ledger,.end-progress {grid-template-columns:1fr;gap:10px}
+        }
         #modal-gameover .score-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
         #modal-gameover .score-actions button { padding:7px 3px; }
         #btn-share { background:#ffda79; }
@@ -2521,27 +2551,36 @@
                     <div id="end-guests" aria-label="來訪的神祕客"></div></section>
             </div>
             <button class="small-button" id="story-open" aria-haspopup="dialog"></button>
-            <details id="end-details"><summary>查看收支、人氣與評級明細</summary>
-            <div class="report-grid">
-                <div class="report-row">
-                    <span>💰 總營業額</span>
-                    <span id="end-revenue" class="text-pos">$0</span>
+            <details id="end-details"><summary>收支明細、人氣走勢與評級</summary>
+                <div class="end-ledger">
+                    <section><h3>💰 全攤收支</h3>
+                        <dl>
+                            <div><dt>總營業額</dt><dd id="end-revenue" class="text-pos"></dd></div>
+                            <div><dt>淨成本</dt><dd id="end-cost" class="text-neg"></dd></div>
+                            <div><dt>平均客單價</dt><dd id="end-average"></dd></div>
+                            <div><dt>累計來店</dt><dd id="end-customers"></dd></div>
+                            <div><dt>雞排報廢</dt><dd id="end-wasted"></dd></div>
+                        </dl>
+                        <small>淨成本含設備與祭典收支。</small>
+                    </section>
+                    <section id="end-tea"><h3>🧋 紅茶經營</h3>
+                        <dl id="end-tea-stats">
+                            <div><dt>直接淨貢獻</dt><dd id="end-tea-net"></dd></div>
+                            <div><dt>售出合計</dt><dd id="end-tea-sales"></dd></div>
+                            <div><dt>單點／套餐</dt><dd id="end-tea-mix"></dd></div>
+                            <div><dt>紅茶報廢</dt><dd id="end-tea-waste"></dd></div>
+                            <div><dt>設備與快閃費</dt><dd id="end-tea-fees"></dd></div>
+                        </dl>
+                        <small>已扣備貨、設備與快閃費，未計間接影響。紅茶收支已列入全攤收支。</small>
+                    </section>
                 </div>
-                <div class="report-row">
-                    <span>💸 淨成本（含設備與祭典收支）</span>
-                    <span id="end-cost" class="text-neg">$0</span>
+                <div class="end-progress">
+                    <section><h4>人氣走勢</h4><div id="end-trend"></div></section>
+                    <section><h4>評級所需淨利</h4><div id="end-rank-thresholds"></div>
+                        <small class="end-note">1.7.1 沿用舊版門檻，排行榜分開計算。</small>
+                    </section>
                 </div>
-                <div class="report-row">
-                    <span>👥 累計來店人次</span>
-                    <span id="end-customers">0 人</span>
-                </div>
-                <div class="report-row">
-                    <span>🗑️ 累計浪費食材</span>
-                    <span id="end-wasted">0 份</span>
-                </div>
-            </div>
-            <p id="end-tea" class="shop-note"></p><p id="end-trend"></p><p id="end-rule"></p><p id="end-memory"></p>
-            <p class="shop-note" id="end-rank-thresholds"></p>
+                <p id="end-rule"></p><div id="end-unlocks" aria-label="新解鎖稱號"></div><p id="end-memory"></p>
             </details>
 
             <form class="leaderboard-name" id="leaderboard-name-form">
@@ -3746,7 +3785,6 @@
         updateStallEquipment();
         const message = '已裝設 ' + item.name + '。' + item.effect;
         el('upgrade-message').textContent = message;
-        el('ui-shop-message').textContent = message;
         updateUI();
     }
 
@@ -5608,8 +5646,12 @@
             guests.append(item);
         }
         el('end-pop').textContent=popularityLevel(state.popularity)+' · 人氣 '+INITIAL_POPULARITY+' → '+state.popularity;
-        el('end-trend').textContent = '人氣走勢　' +
-            [INITIAL_POPULARITY, ...state.rounds.map(r => r.popularity)].join(' → ');
+        el('end-trend').replaceChildren(...[INITIAL_POPULARITY,...state.rounds.map(r=>r.popularity)].map((value,i)=>{
+            const point=document.createElement('span'),bar=document.createElement('i');
+            bar.style.height=value+'%';
+            point.append(String(value),bar,i?'R'+i:'開局');
+            return point;
+        }));
         const main = TITLES[earnedTitles(state.completedRun)[0]];
         el('end-style').textContent = main.name;
         el('end-rule').textContent = main.name+' · '+main.rule + challengeLabel(state.completedRun);
@@ -5617,13 +5659,33 @@
         const names = state.newTitles.map(id => TITLES[id].name);
         el('new-titles').textContent = (count === titleTotal ? '🏆 校慶全制霸！ ' : '') +
             (names.length ? '新解鎖 '+names.length+' 個稱號' : '');
-        if(names.length) el('end-rule').textContent+='　新解鎖 '+names.join('、');
+        el('end-unlocks').replaceChildren(...names.map(name=>{
+            const badge=document.createElement('span');
+            badge.textContent=name;
+            return badge;
+        }));
+        if(names.length) el('end-unlocks').prepend('新解鎖');
         el('btn-end-titles').textContent = '稱號牆 ' + count + ' / ' + titleTotal;
         const finalNetProfit = state.money - INITIAL_MONEY;
         const { totalRevenue, totalCost, totalCustomers, totalWasted } = state.stats;
         const teaRounds=state.rounds.filter(r=>r.tea), teaSales=teaRounds.reduce((n,r)=>n+r.tea.singles+r.tea.combos,0);
         const orders=state.rounds.reduce((n,r)=>n+r.sold+(r.tea?.singles||0),0);
-        el('end-tea').textContent='1.7.1 評級沿用舊門檻，與原版分榜。'+(teaRounds.length?' 紅茶售出 '+teaSales+' 杯、報廢 '+(state.stats.teaWasted||0)+' 杯；紅茶直接淨貢獻 '+money(teaRounds.reduce((n,r)=>n+r.tea.net-(r.tea.flashCost||0),0)-TEA_CONFIG.machineCost-Object.keys(TEA_GEAR).reduce((sum,id)=>sum+(state.tea[id]?TEA_GEAR[id].cost:0),0))+'（含紅茶設備及快閃費，未估間接影響）。客單價 '+money(orders?Math.round(totalRevenue/orders):0)+'。':' 本局未投資紅茶。');
+        el('end-average').textContent=orders?money(Math.round(totalRevenue/orders)):'—';
+        el('end-tea').hidden=!teaRounds.length;
+        el('end-tea').parentElement.classList.toggle('no-tea',!teaRounds.length);
+
+        if(teaRounds.length){
+            const fees=TEA_CONFIG.machineCost+Object.keys(TEA_GEAR).reduce((sum,id)=>sum+(state.tea[id]?TEA_GEAR[id].cost:0),0)
+                +teaRounds.reduce((sum,r)=>sum+(r.tea.flashCost||0),0);
+            const contribution=teaRounds.reduce((sum,r)=>sum+r.tea.net,0)-fees;
+            const combos=teaRounds.reduce((sum,r)=>sum+r.tea.combos,0);
+            el('end-tea-net').textContent=(contribution>0?'+':'')+money(contribution);
+            el('end-tea-net').classList.toggle('text-neg',contribution<0);
+            el('end-tea-sales').textContent=teaSales+' 杯';
+            el('end-tea-mix').textContent=(teaSales-combos)+'／'+combos+' 杯';
+            el('end-tea-waste').textContent=(state.stats.teaWasted||0)+' 杯';
+            el('end-tea-fees').textContent=money(fees);
+        }
 
         document.getElementById('end-revenue').textContent = `$${totalRevenue.toLocaleString()}`;
         document.getElementById('end-cost').textContent = `$${totalCost.toLocaleString()}`;
@@ -5631,7 +5693,7 @@
         document.getElementById('end-wasted').textContent = `${totalWasted} 份`;
 
         const netEl = document.getElementById('end-net-profit');
-        netEl.textContent = `${finalNetProfit >= 0 ? '+' : ''}$${finalNetProfit.toLocaleString()}`;
+        netEl.textContent = (finalNetProfit >= 0 ? '+' : '') + money(finalNetProfit);
         netEl.className = finalNetProfit >= PROFIT_GOAL ? 'text-pos' : (finalNetProfit >= 0 ? '' : 'text-neg');
 
         // 經營評價判定
@@ -5639,8 +5701,13 @@
         const rankComment = document.getElementById('end-rank-comment');
         const rank = getRank(finalNetProfit);
 
-        el('end-rank-thresholds').textContent = '淨利門檻　B $0 · ' +
-            Object.entries(RANK_FLOORS).map(([rank, floor]) => `${rank} ${money(floor)}`).join(' · ');
+        el('end-rank-thresholds').replaceChildren(...Object.entries({...(rank==='C'?{C:null}:{}),B:0,...RANK_FLOORS}).map(([grade,floor])=>{
+            const item=document.createElement('span'),label=document.createElement('b');
+            label.textContent=grade;
+            item.append(label,floor===null?'虧損':money(floor));
+            if(grade===rank) item.setAttribute('aria-current','true');
+            return item;
+        }));
 
         if (rank === 'SSS') {
             rankTitle.textContent = '👑 SSS級 石榴國中傳奇雞排王';
